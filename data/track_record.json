@@ -1,8 +1,8 @@
 {
-"generated_at": "2026-12-01T21:48:06Z",
+"generated_at": "2026-12-03T02:54:48Z",
 "started": "2026-11-15",
-"n": 1002,
-"n_locked": 3,
+"n": 1003,
+"n_locked": 4,
 "n_backfill": 999,
 "n_pending": 2,
 "hit_rate": 0.8703,
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 184,
+"n": 185,
 "n_up": 67,
-"mean_gain": -2.58,
-"median_gain": -3.21
+"mean_gain": -2.6,
+"median_gain": -3.42
 },
 "watch": {
 "n": 0,
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1472,
-"brier_gmp_only": 0.2076,
-"base_rate": 0.7096,
-"range_coverage": 0.7685,
+"brier_gmp_only": 0.2079,
+"base_rate": 0.7089,
+"range_coverage": 0.7687,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4435,
-"obs_rate": 0.4762,
-"n": 63
+"pred_mean": 0.4428,
+"obs_rate": 0.4688,
+"n": 64
 },
 {
 "bin_lo": 0.5,
@@ -126,28 +126,43 @@
 "mean_gain": 17.4
 },
 "sme": {
-"n": 696,
+"n": 697,
 "n_called": 407,
 "hit_rate": 0.86,
 "brier": 0.1538,
-"brier_gmp_only": 0.2075,
-"base_rate": 0.7098,
-"range_coverage": 0.7586,
-"mean_gain": 28.64
+"brier_gmp_only": 0.2078,
+"base_rate": 0.7088,
+"range_coverage": 0.759,
+"mean_gain": 28.59
 }
 },
 "locked_only": {
-"n": 3,
+"n": 4,
 "n_called": 2,
 "hit_rate": 1.0,
-"brier": 0.1231,
-"brier_gmp_only": 0.2443,
-"base_rate": 0.6667,
+"brier": 0.1327,
+"brier_gmp_only": 0.2959,
+"base_rate": 0.5,
 "range_coverage": 1.0,
-"mean_gain": 0.7
+"mean_gain": -0.89
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "shree-siddhivinayak-greentech-industries-2026",
+"name": "Shree Siddhivinayak Greentech Industries Ltd.",
+"board": "sme",
+"listing_date": "2026-12-02",
+"lock_stage": "close",
+"p_up": 0.402,
+"verdict_tier": "avoid",
+"gain_p50": -12.45,
+"gain_p10": -37.18,
+"gain_p90": 16.57,
+"actual_gain_pct": -5.67,
+"gain_basis": "close",
+"listed_up": false
+},
 {
 "id": "watrana-rentals-2026",
 "name": "Watrana Rentals Limited",
@@ -9130,21 +9145,6 @@
 "gain_p10": 6.05,
 "gain_p90": 41.81,
 "actual_gain_pct": 8.23,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "borana-weaves-2025",
-"name": "Borana Weaves Ltd.",
-"board": "mainboard",
-"listing_date": "2025-05-27",
-"lock_stage": "backfill",
-"p_up": 0.9224,
-"verdict_tier": "apply",
-"gain_p50": 26.83,
-"gain_p10": 10.39,
-"gain_p90": 46.15,
-"actual_gain_pct": 18.13,
 "gain_basis": "close",
 "listed_up": true
 }
