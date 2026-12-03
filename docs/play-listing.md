@@ -1,6 +1,6 @@
 # Google Play listing — draft
 
-Package: `com.layerbit.iporadar` · versionName 1.0.0 (versionCode 3) · min Android 8.0 (API 26), target API 36.
+Package: `com.layerbit.iporadar` · versionName 1.0.1 (versionCode 4) · min Android 8.0 (API 26), target API 36.
 
 ## App name
 
