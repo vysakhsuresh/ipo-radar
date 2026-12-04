@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-03T02:54:48Z",
+"generated_at": "2026-12-04T05:07:20Z",
 "started": "2026-11-15",
-"n": 1003,
-"n_locked": 4,
+"n": 1004,
+"n_locked": 5,
 "n_backfill": 999,
-"n_pending": 2,
+"n_pending": 3,
 "hit_rate": 0.8703,
 "by_verdict": {
 "apply": {
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 185,
-"n_up": 67,
-"mean_gain": -2.6,
-"median_gain": -3.42
+"n": 186,
+"n_up": 68,
+"mean_gain": -2.58,
+"median_gain": -3.21
 },
 "watch": {
 "n": 0,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1472,
-"brier_gmp_only": 0.2079,
-"base_rate": 0.7089,
-"range_coverage": 0.7687,
+"brier": 0.1473,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7092,
+"range_coverage": 0.7689,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4428,
-"obs_rate": 0.4688,
-"n": 64
+"pred_mean": 0.4432,
+"obs_rate": 0.4769,
+"n": 65
 },
 {
 "bin_lo": 0.5,
@@ -116,14 +116,14 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 306,
+"n": 307,
 "n_called": 202,
 "hit_rate": 0.8911,
-"brier": 0.1321,
-"brier_gmp_only": 0.2079,
-"base_rate": 0.7092,
-"range_coverage": 0.7908,
-"mean_gain": 17.4
+"brier": 0.1326,
+"brier_gmp_only": 0.2075,
+"base_rate": 0.7101,
+"range_coverage": 0.7915,
+"mean_gain": 17.34
 },
 "sme": {
 "n": 697,
@@ -137,17 +137,32 @@
 }
 },
 "locked_only": {
-"n": 4,
+"n": 5,
 "n_called": 2,
 "hit_rate": 1.0,
-"brier": 0.1327,
-"brier_gmp_only": 0.2959,
-"base_rate": 0.5,
+"brier": 0.1625,
+"brier_gmp_only": 0.2492,
+"base_rate": 0.6,
 "range_coverage": 1.0,
-"mean_gain": -0.89
+"mean_gain": -0.66
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "foodlink-f-and-b-holdings-india-2026",
+"name": "Foodlink F&B Holdings (India) Limited",
+"board": "mainboard",
+"listing_date": "2026-12-03",
+"lock_stage": "close",
+"p_up": 0.4694,
+"verdict_tier": "avoid",
+"gain_p50": -4.11,
+"gain_p10": -21.34,
+"gain_p90": 15.89,
+"actual_gain_pct": 0.26,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "shree-siddhivinayak-greentech-industries-2026",
 "name": "Shree Siddhivinayak Greentech Industries Ltd.",
@@ -9130,21 +9145,6 @@
 "gain_p10": -10.36,
 "gain_p90": 42.65,
 "actual_gain_pct": 6.58,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "belrise-industries-2025",
-"name": "Belrise Industries Ltd.",
-"board": "mainboard",
-"listing_date": "2025-05-28",
-"lock_stage": "backfill",
-"p_up": 0.9332,
-"verdict_tier": "apply",
-"gain_p50": 22.49,
-"gain_p10": 6.05,
-"gain_p90": 41.81,
-"actual_gain_pct": 8.23,
 "gain_basis": "close",
 "listed_up": true
 }
