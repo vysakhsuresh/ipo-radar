@@ -1,23 +1,23 @@
 {
-"generated_at": "2026-12-08T14:51:53Z",
+"generated_at": "2026-12-09T17:15:31Z",
 "started": "2026-11-15",
-"n": 1005,
-"n_locked": 6,
+"n": 1009,
+"n_locked": 10,
 "n_backfill": 999,
 "n_pending": 6,
-"hit_rate": 0.8703,
+"hit_rate": 0.8709,
 "by_verdict": {
 "apply": {
-"n": 161,
-"n_up": 150,
-"mean_gain": 33.31,
+"n": 163,
+"n_up": 152,
+"mean_gain": 33.12,
 "median_gain": 27.31
 },
 "lean": {
-"n": 448,
-"n_up": 380,
-"mean_gain": 44.71,
-"median_gain": 28.71
+"n": 449,
+"n_up": 381,
+"mean_gain": 44.65,
+"median_gain": 28.69
 },
 "coinflip": {
 "n": 209,
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 187,
+"n": 188,
 "n_up": 69,
 "mean_gain": -2.56,
-"median_gain": -2.99
+"median_gain": -3.21
 },
 "watch": {
 "n": 0,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1477,
+"brier": 0.1474,
 "brier_gmp_only": 0.2076,
-"base_rate": 0.7095,
-"range_coverage": 0.7692,
+"base_rate": 0.7096,
+"range_coverage": 0.7691,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4432,
-"obs_rate": 0.4769,
-"n": 65
+"pred_mean": 0.4428,
+"obs_rate": 0.4697,
+"n": 66
 },
 {
 "bin_lo": 0.5,
@@ -95,9 +95,9 @@
 {
 "bin_lo": 0.7,
 "bin_hi": 0.8,
-"pred_mean": 0.7509,
-"obs_rate": 0.747,
-"n": 83
+"pred_mean": 0.7503,
+"obs_rate": 0.75,
+"n": 84
 },
 {
 "bin_lo": 0.8,
@@ -109,45 +109,105 @@
 {
 "bin_lo": 0.9,
 "bin_hi": 1.0,
-"pred_mean": 0.9801,
+"pred_mean": 0.98,
 "obs_rate": 0.9831,
-"n": 354
+"n": 356
 }
 ],
 "by_board": {
 "mainboard": {
-"n": 307,
-"n_called": 202,
-"hit_rate": 0.8911,
-"brier": 0.1326,
-"brier_gmp_only": 0.2075,
-"base_rate": 0.7101,
-"range_coverage": 0.7915,
-"mean_gain": 17.34
+"n": 310,
+"n_called": 204,
+"hit_rate": 0.8922,
+"brier": 0.1319,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7097,
+"range_coverage": 0.7903,
+"mean_gain": 17.28
 },
 "sme": {
-"n": 698,
-"n_called": 407,
-"hit_rate": 0.86,
-"brier": 0.1543,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7092,
-"range_coverage": 0.7593,
-"mean_gain": 28.55
+"n": 699,
+"n_called": 408,
+"hit_rate": 0.8603,
+"brier": 0.1542,
+"brier_gmp_only": 0.2075,
+"base_rate": 0.7096,
+"range_coverage": 0.7597,
+"mean_gain": 28.54
 }
 },
 "locked_only": {
-"n": 6,
-"n_called": 2,
+"n": 10,
+"n_called": 5,
 "hit_rate": 1.0,
-"brier": 0.2159,
-"brier_gmp_only": 0.2257,
-"base_rate": 0.6667,
-"range_coverage": 1.0,
-"mean_gain": -0.35
+"brier": 0.1562,
+"brier_gmp_only": 0.215,
+"base_rate": 0.7,
+"range_coverage": 0.9,
+"mean_gain": 4.69
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "swara-baby-products-2026",
+"name": "Swara Baby Products Ltd.",
+"board": "mainboard",
+"listing_date": "2026-12-09",
+"lock_stage": "close",
+"p_up": 0.4154,
+"verdict_tier": "avoid",
+"gain_p50": -8.32,
+"gain_p10": -26.07,
+"gain_p90": 10.99,
+"actual_gain_pct": -3.42,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "monomark-engineering-india-2026",
+"name": "Monomark Engineering (India) Ltd.",
+"board": "mainboard",
+"listing_date": "2026-12-09",
+"lock_stage": "close",
+"p_up": 0.9746,
+"verdict_tier": "apply",
+"gain_p50": 37.06,
+"gain_p10": 19.31,
+"gain_p90": 56.37,
+"actual_gain_pct": 30.18,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "matangi-rubber-2026",
+"name": "Matangi Rubber Ltd.",
+"board": "mainboard",
+"listing_date": "2026-12-08",
+"lock_stage": "close",
+"p_up": 0.937,
+"verdict_tier": "apply",
+"gain_p50": 25.6,
+"gain_p10": 8.78,
+"gain_p90": 44.85,
+"actual_gain_pct": 5.58,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "a-j-packaging-2026",
+"name": "A J Packaging Ltd.",
+"board": "sme",
+"listing_date": "2026-12-08",
+"lock_stage": "close",
+"p_up": 0.7013,
+"verdict_tier": "lean",
+"gain_p50": 5.23,
+"gain_p10": -19.72,
+"gain_p90": 33.92,
+"actual_gain_pct": 16.67,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "airpro-technology-india-2026",
 "name": "Airpro Technology India Limited",
@@ -9085,66 +9145,6 @@
 "gain_p10": -29.6,
 "gain_p90": 23.42,
 "actual_gain_pct": 9.67,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "astonea-labs-2025",
-"name": "Astonea Labs Ltd.",
-"board": "sme",
-"listing_date": "2025-06-03",
-"lock_stage": "backfill",
-"p_up": 0.6227,
-"verdict_tier": "coinflip",
-"gain_p50": 2.62,
-"gain_p10": -22.12,
-"gain_p90": 30.89,
-"actual_gain_pct": 0.48,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "schloss-bangalore-2025",
-"name": "Schloss Bangalore Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-02",
-"lock_stage": "backfill",
-"p_up": 0.7451,
-"verdict_tier": "lean",
-"gain_p50": 8.31,
-"gain_p10": -8.13,
-"gain_p90": 27.64,
-"actual_gain_pct": 0.13,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "aegis-vopak-terminals-2025",
-"name": "Aegis Vopak Terminals Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-02",
-"lock_stage": "backfill",
-"p_up": 0.3703,
-"verdict_tier": "avoid",
-"gain_p50": -9.4,
-"gain_p10": -25.84,
-"gain_p90": 9.92,
-"actual_gain_pct": 2.98,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "unified-data-tech-solutions-2025",
-"name": "Unified Data-Tech Solutions Ltd.",
-"board": "sme",
-"listing_date": "2025-05-29",
-"lock_stage": "backfill",
-"p_up": 0.8631,
-"verdict_tier": "lean",
-"gain_p50": 16.0,
-"gain_p10": -8.74,
-"gain_p90": 44.28,
-"actual_gain_pct": 9.62,
 "gain_basis": "close",
 "listed_up": true
 }
