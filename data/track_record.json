@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-09T17:15:31Z",
+"generated_at": "2026-12-10T18:49:14Z",
 "started": "2026-11-15",
-"n": 1009,
-"n_locked": 10,
+"n": 1011,
+"n_locked": 12,
 "n_backfill": 999,
-"n_pending": 6,
-"hit_rate": 0.8709,
+"n_pending": 8,
+"hit_rate": 0.8711,
 "by_verdict": {
 "apply": {
-"n": 163,
-"n_up": 152,
-"mean_gain": 33.12,
-"median_gain": 27.31
+"n": 164,
+"n_up": 153,
+"mean_gain": 33.23,
+"median_gain": 27.72
 },
 "lean": {
 "n": 449,
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 188,
-"n_up": 69,
-"mean_gain": -2.56,
-"median_gain": -3.21
+"n": 189,
+"n_up": 70,
+"mean_gain": -2.49,
+"median_gain": -2.99
 },
 "watch": {
 "n": 0,
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1474,
-"brier_gmp_only": 0.2076,
-"base_rate": 0.7096,
-"range_coverage": 0.7691,
+"brier_gmp_only": 0.2073,
+"base_rate": 0.7102,
+"range_coverage": 0.7695,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4428,
-"obs_rate": 0.4697,
-"n": 66
+"pred_mean": 0.4426,
+"obs_rate": 0.4776,
+"n": 67
 },
 {
 "bin_lo": 0.5,
@@ -110,44 +110,74 @@
 "bin_lo": 0.9,
 "bin_hi": 1.0,
 "pred_mean": 0.98,
-"obs_rate": 0.9831,
-"n": 356
+"obs_rate": 0.9832,
+"n": 357
 }
 ],
 "by_board": {
 "mainboard": {
-"n": 310,
-"n_called": 204,
-"hit_rate": 0.8922,
-"brier": 0.1319,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7097,
-"range_coverage": 0.7903,
-"mean_gain": 17.28
+"n": 311,
+"n_called": 205,
+"hit_rate": 0.8927,
+"brier": 0.1315,
+"brier_gmp_only": 0.2072,
+"base_rate": 0.7106,
+"range_coverage": 0.791,
+"mean_gain": 17.39
 },
 "sme": {
-"n": 699,
+"n": 700,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1542,
-"brier_gmp_only": 0.2075,
-"base_rate": 0.7096,
-"range_coverage": 0.7597,
-"mean_gain": 28.54
+"brier": 0.1545,
+"brier_gmp_only": 0.2074,
+"base_rate": 0.71,
+"range_coverage": 0.76,
+"mean_gain": 28.51
 }
 },
 "locked_only": {
-"n": 10,
-"n_called": 5,
+"n": 12,
+"n_called": 6,
 "hit_rate": 1.0,
-"brier": 0.1562,
-"brier_gmp_only": 0.215,
-"base_rate": 0.7,
-"range_coverage": 0.9,
-"mean_gain": 4.69
+"brier": 0.1575,
+"brier_gmp_only": 0.1934,
+"base_rate": 0.75,
+"range_coverage": 0.9167,
+"mean_gain": 9.21
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "vishwas-refoils-and-consumer-2026",
+"name": "Vishwas Refoils and Consumer Ltd.",
+"board": "sme",
+"listing_date": "2026-12-10",
+"lock_stage": "close",
+"p_up": 0.4273,
+"verdict_tier": "avoid",
+"gain_p50": -7.32,
+"gain_p10": -31.98,
+"gain_p90": 21.46,
+"actual_gain_pct": 12.0,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "encube-ethicals-2026",
+"name": "Encube Ethicals Limited",
+"board": "mainboard",
+"listing_date": "2026-12-10",
+"lock_stage": "close",
+"p_up": 0.9829,
+"verdict_tier": "apply",
+"gain_p50": 39.64,
+"gain_p10": 21.9,
+"gain_p90": 58.96,
+"actual_gain_pct": 51.62,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "swara-baby-products-2026",
 "name": "Swara Baby Products Ltd.",
@@ -9115,36 +9145,6 @@
 "gain_p10": -2.77,
 "gain_p90": 33.0,
 "actual_gain_pct": 20.0,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "nikita-papers-2025",
-"name": "Nikita Papers Ltd.",
-"board": "sme",
-"listing_date": "2025-06-03",
-"lock_stage": "backfill",
-"p_up": 0.6082,
-"verdict_tier": "lean",
-"gain_p50": 1.53,
-"gain_p10": -23.2,
-"gain_p90": 29.81,
-"actual_gain_pct": -13.03,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "blue-water-logistics-2025",
-"name": "Blue Water Logistics Ltd.",
-"board": "sme",
-"listing_date": "2025-06-03",
-"lock_stage": "backfill",
-"p_up": 0.4408,
-"verdict_tier": "avoid",
-"gain_p50": -4.86,
-"gain_p10": -29.6,
-"gain_p90": 23.42,
-"actual_gain_pct": 9.67,
 "gain_basis": "close",
 "listed_up": true
 }
