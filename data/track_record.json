@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-10T18:49:14Z",
+"generated_at": "2026-12-11T20:02:21Z",
 "started": "2026-11-15",
-"n": 1011,
-"n_locked": 12,
+"n": 1015,
+"n_locked": 16,
 "n_backfill": 999,
-"n_pending": 8,
+"n_pending": 7,
 "hit_rate": 0.8711,
 "by_verdict": {
 "apply": {
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 189,
-"n_up": 70,
-"mean_gain": -2.49,
-"median_gain": -2.99
+"n": 193,
+"n_up": 73,
+"mean_gain": -2.31,
+"median_gain": -2.98
 },
 "watch": {
 "n": 0,
@@ -38,9 +38,9 @@
 "median_gain": null
 }
 },
-"brier": 0.1474,
+"brier": 0.1482,
 "brier_gmp_only": 0.2073,
-"base_rate": 0.7102,
+"base_rate": 0.7103,
 "range_coverage": 0.7695,
 "calibration": [
 {
@@ -60,23 +60,23 @@
 {
 "bin_lo": 0.2,
 "bin_hi": 0.3,
-"pred_mean": 0.2715,
-"obs_rate": 0.0909,
-"n": 22
+"pred_mean": 0.2713,
+"obs_rate": 0.1304,
+"n": 23
 },
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3563,
-"obs_rate": 0.3523,
-"n": 88
+"pred_mean": 0.3566,
+"obs_rate": 0.3556,
+"n": 90
 },
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4426,
-"obs_rate": 0.4776,
-"n": 67
+"pred_mean": 0.442,
+"obs_rate": 0.4853,
+"n": 68
 },
 {
 "bin_lo": 0.5,
@@ -116,38 +116,98 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 311,
+"n": 314,
 "n_called": 205,
 "hit_rate": 0.8927,
-"brier": 0.1315,
-"brier_gmp_only": 0.2072,
-"base_rate": 0.7106,
-"range_coverage": 0.791,
-"mean_gain": 17.39
+"brier": 0.1329,
+"brier_gmp_only": 0.2074,
+"base_rate": 0.7102,
+"range_coverage": 0.7898,
+"mean_gain": 17.29
 },
 "sme": {
-"n": 700,
+"n": 701,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1545,
-"brier_gmp_only": 0.2074,
-"base_rate": 0.71,
-"range_coverage": 0.76,
-"mean_gain": 28.51
+"brier": 0.155,
+"brier_gmp_only": 0.2073,
+"base_rate": 0.7104,
+"range_coverage": 0.7603,
+"mean_gain": 28.48
 }
 },
 "locked_only": {
-"n": 12,
+"n": 16,
 "n_called": 6,
 "hit_rate": 1.0,
-"brier": 0.1575,
-"brier_gmp_only": 0.1934,
+"brier": 0.2039,
+"brier_gmp_only": 0.1947,
 "base_rate": 0.75,
-"range_coverage": 0.9167,
-"mean_gain": 9.21
+"range_coverage": 0.875,
+"mean_gain": 8.46
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "travelstack-tech-2026",
+"name": "Travelstack Tech Limited",
+"board": "mainboard",
+"listing_date": "2026-12-11",
+"lock_stage": "close",
+"p_up": 0.3456,
+"verdict_tier": "avoid",
+"gain_p50": -10.33,
+"gain_p10": -28.37,
+"gain_p90": 8.24,
+"actual_gain_pct": -3.86,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "tmc-transformers-india-2026",
+"name": "TMC Transformers (India) Limited",
+"board": "mainboard",
+"listing_date": "2026-12-11",
+"lock_stage": "close",
+"p_up": 0.4068,
+"verdict_tier": "avoid",
+"gain_p50": -7.37,
+"gain_p10": -25.41,
+"gain_p90": 11.2,
+"actual_gain_pct": 17.38,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "shree-balajee-tapes-and-packaging-2026",
+"name": "Shree Balajee Tapes and Packaging Limited",
+"board": "sme",
+"listing_date": "2026-12-11",
+"lock_stage": "close",
+"p_up": 0.2657,
+"verdict_tier": "avoid",
+"gain_p50": -13.09,
+"gain_p10": -38.17,
+"gain_p90": 15.8,
+"actual_gain_pct": 5.0,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "integris-medtech-2026",
+"name": "Integris Medtech Limited",
+"board": "mainboard",
+"listing_date": "2026-12-11",
+"lock_stage": "close",
+"p_up": 0.398,
+"verdict_tier": "avoid",
+"gain_p50": -8.01,
+"gain_p10": -26.06,
+"gain_p90": 10.55,
+"actual_gain_pct": 6.33,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "vishwas-refoils-and-consumer-2026",
 "name": "Vishwas Refoils and Consumer Ltd.",
@@ -9087,66 +9147,6 @@
 "actual_gain_pct": -7.84,
 "gain_basis": "close",
 "listed_up": false
-},
-{
-"id": "scoda-tubes-2025",
-"name": "Scoda Tubes Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-04",
-"lock_stage": "backfill",
-"p_up": 0.855,
-"verdict_tier": "apply",
-"gain_p50": 16.15,
-"gain_p10": -0.29,
-"gain_p90": 35.48,
-"actual_gain_pct": 5.0,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "neptune-petrochemicals-2025",
-"name": "Neptune Petrochemicals Ltd.",
-"board": "sme",
-"listing_date": "2025-06-04",
-"lock_stage": "backfill",
-"p_up": 0.6336,
-"verdict_tier": "lean",
-"gain_p50": 2.96,
-"gain_p10": -21.78,
-"gain_p90": 31.23,
-"actual_gain_pct": 14.22,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "n-r-vandana-tex-industries-2025",
-"name": "N R Vandana Tex Industries Ltd.",
-"board": "sme",
-"listing_date": "2025-06-04",
-"lock_stage": "backfill",
-"p_up": 0.8346,
-"verdict_tier": "lean",
-"gain_p50": 17.79,
-"gain_p10": -6.95,
-"gain_p90": 46.07,
-"actual_gain_pct": -2.89,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "prostarm-info-systems-2025",
-"name": "Prostarm Info Systems Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-03",
-"lock_stage": "backfill",
-"p_up": 0.8308,
-"verdict_tier": "apply",
-"gain_p50": 13.67,
-"gain_p10": -2.77,
-"gain_p90": 33.0,
-"actual_gain_pct": 20.0,
-"gain_basis": "close",
-"listed_up": true
 }
 ]
 }
