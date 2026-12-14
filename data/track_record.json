@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-12T18:47:47Z",
+"generated_at": "2026-12-14T18:32:58Z",
 "started": "2026-11-15",
-"n": 1015,
-"n_locked": 16,
+"n": 1019,
+"n_locked": 20,
 "n_backfill": 999,
-"n_pending": 11,
+"n_pending": 7,
 "hit_rate": 0.8711,
 "by_verdict": {
 "apply": {
@@ -26,9 +26,9 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 193,
-"n_up": 73,
-"mean_gain": -2.31,
+"n": 197,
+"n_up": 74,
+"mean_gain": -2.25,
 "median_gain": -2.98
 },
 "watch": {
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1482,
-"brier_gmp_only": 0.2073,
-"base_rate": 0.7103,
-"range_coverage": 0.7695,
+"brier_gmp_only": 0.2076,
+"base_rate": 0.7085,
+"range_coverage": 0.7704,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -60,30 +60,30 @@
 {
 "bin_lo": 0.2,
 "bin_hi": 0.3,
-"pred_mean": 0.2713,
-"obs_rate": 0.1304,
-"n": 23
+"pred_mean": 0.27,
+"obs_rate": 0.125,
+"n": 24
 },
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3566,
-"obs_rate": 0.3556,
-"n": 90
+"pred_mean": 0.3567,
+"obs_rate": 0.3516,
+"n": 91
 },
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.442,
-"obs_rate": 0.4853,
-"n": 68
+"pred_mean": 0.4428,
+"obs_rate": 0.4783,
+"n": 69
 },
 {
 "bin_lo": 0.5,
 "bin_hi": 0.6,
-"pred_mean": 0.5725,
-"obs_rate": 0.5094,
-"n": 106
+"pred_mean": 0.5718,
+"obs_rate": 0.514,
+"n": 107
 },
 {
 "bin_lo": 0.6,
@@ -116,38 +116,98 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 314,
+"n": 315,
 "n_called": 205,
 "hit_rate": 0.8927,
 "brier": 0.1329,
-"brier_gmp_only": 0.2074,
-"base_rate": 0.7102,
-"range_coverage": 0.7898,
-"mean_gain": 17.29
+"brier_gmp_only": 0.2071,
+"base_rate": 0.7079,
+"range_coverage": 0.7905,
+"mean_gain": 17.23
 },
 "sme": {
-"n": 701,
+"n": 704,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.155,
-"brier_gmp_only": 0.2073,
-"base_rate": 0.7104,
-"range_coverage": 0.7603,
-"mean_gain": 28.48
+"brier": 0.1551,
+"brier_gmp_only": 0.2078,
+"base_rate": 0.7088,
+"range_coverage": 0.7614,
+"mean_gain": 28.36
 }
 },
 "locked_only": {
-"n": 16,
+"n": 20,
 "n_called": 6,
 "hit_rate": 1.0,
-"brier": 0.2039,
-"brier_gmp_only": 0.1947,
-"base_rate": 0.75,
-"range_coverage": 0.875,
-"mean_gain": 8.46
+"brier": 0.1972,
+"brier_gmp_only": 0.2318,
+"base_rate": 0.65,
+"range_coverage": 0.9,
+"mean_gain": 6.84
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "yogiraj-powertech-2026",
+"name": "Yogiraj Powertech Limited",
+"board": "sme",
+"listing_date": "2026-12-14",
+"lock_stage": "close",
+"p_up": 0.2404,
+"verdict_tier": "avoid",
+"gain_p50": -19.28,
+"gain_p10": -43.82,
+"gain_p90": 9.35,
+"actual_gain_pct": -5.0,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "shreyas-fabtech-2026",
+"name": "Shreyas Fabtech Limited",
+"board": "sme",
+"listing_date": "2026-12-14",
+"lock_stage": "close",
+"p_up": 0.5009,
+"verdict_tier": "avoid",
+"gain_p50": -4.36,
+"gain_p10": -28.9,
+"gain_p90": 24.27,
+"actual_gain_pct": 16.36,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "gujarat-victory-forgings-2026",
+"name": "Gujarat Victory Forgings Limited",
+"board": "mainboard",
+"listing_date": "2026-12-14",
+"lock_stage": "close",
+"p_up": 0.3624,
+"verdict_tier": "avoid",
+"gain_p50": -10.39,
+"gain_p10": -28.57,
+"gain_p90": 8.73,
+"actual_gain_pct": -0.62,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "cloud-interiors-2026",
+"name": "Cloud Interiors Ltd.",
+"board": "sme",
+"listing_date": "2026-12-14",
+"lock_stage": "close",
+"p_up": 0.4922,
+"verdict_tier": "avoid",
+"gain_p50": -6.83,
+"gain_p10": -31.37,
+"gain_p90": 21.8,
+"actual_gain_pct": -9.32,
+"gain_basis": "close",
+"listed_up": false
+},
 {
 "id": "travelstack-tech-2026",
 "name": "Travelstack Tech Limited",
@@ -9087,66 +9147,6 @@
 "actual_gain_pct": 70.0,
 "gain_basis": "close",
 "listed_up": true
-},
-{
-"id": "jainik-power-cables-2025",
-"name": "Jainik Power Cables Ltd.",
-"board": "sme",
-"listing_date": "2025-06-17",
-"lock_stage": "backfill",
-"p_up": 0.5998,
-"verdict_tier": "coinflip",
-"gain_p50": 1.18,
-"gain_p10": -23.56,
-"gain_p90": 29.45,
-"actual_gain_pct": -24.68,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "sacheerome-2025",
-"name": "Sacheerome Ltd.",
-"board": "sme",
-"listing_date": "2025-06-16",
-"lock_stage": "backfill",
-"p_up": 0.9401,
-"verdict_tier": "lean",
-"gain_p50": 27.94,
-"gain_p10": 3.2,
-"gain_p90": 56.21,
-"actual_gain_pct": 57.4,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "ganga-bath-fittings-2025",
-"name": "Ganga Bath Fittings Ltd.",
-"board": "sme",
-"listing_date": "2025-06-11",
-"lock_stage": "backfill",
-"p_up": 0.2135,
-"verdict_tier": "avoid",
-"gain_p50": -17.04,
-"gain_p10": -41.78,
-"gain_p90": 11.23,
-"actual_gain_pct": 14.39,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "3b-films-2025",
-"name": "3B Films Ltd.",
-"board": "sme",
-"listing_date": "2025-06-06",
-"lock_stage": "backfill",
-"p_up": 0.6043,
-"verdict_tier": "coinflip",
-"gain_p50": 1.62,
-"gain_p10": -23.12,
-"gain_p90": 29.89,
-"actual_gain_pct": -7.84,
-"gain_basis": "close",
-"listed_up": false
 }
 ]
 }
