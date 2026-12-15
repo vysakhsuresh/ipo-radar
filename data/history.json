@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T19:56:04Z",
+ "generated_at": "2026-12-15T23:39:59Z",
  "rows": [
   {
    "id": "ibl-finance-2024",
@@ -78999,13 +78999,13 @@
    "min_lots": 2,
    "min_investment": 237600.0,
    "sources": {
-    "name": "https://www.nseindia.com/api/ipo-detail?symbol=AIRPRO&series=SME",
-    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
+    "name": "https://www.nseindia.com/api/public-past-issues",
     "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/airpro-technology-ipo/2316/",
     "fresh_issue_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/sme/0?search=&v=1",
     "refund_date": "https://www.chittorgarh.com/ipo/airpro-technology-ipo/3161/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/sme/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/sme/0?search=&v=1",
+    "lot_size": "https://www.nseindia.com/api/ipo-detail?symbol=AIRPRO&series=SME"
    },
    "gmp_url": "https://www.investorgain.com/gmp/airpro-technology-ipo/2316/",
    "fresh_issue_cr": 27.13,
@@ -79164,7 +79164,7 @@
     "snii": 27.78,
     "retail": 27.72,
     "total": 28.56,
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "day": 3,
     "employee": null
    },
@@ -79317,10 +79317,10 @@
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=MATANGI&series=EQ",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "allotment_date": "https://www.chittorgarh.com/ipo/matangi-rubber-ipo/3136/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/matangi-rubber-ipo/2290/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "fresh_issue_cr": "https://www.chittorgarh.com/ipo/matangi-rubber-ipo/3136/"
    },
    "gmp_url": "https://www.investorgain.com/gmp/matangi-rubber-ipo/2290/",
    "board": "mainboard",
@@ -79482,11 +79482,11 @@
    "status": "listed",
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=MONOMARK&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/monomark-engineering-ipo/2972/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/monomark-engineering-ipo/2232/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "refund_date": "https://www.chittorgarh.com/ipo/monomark-engineering-ipo/2972/"
    },
    "flags": [
     "price_band_only"
@@ -79640,11 +79640,11 @@
    "status": "listed",
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=SWARA&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/swara-baby-products-ipo/3186/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/swara-baby-products-ipo/2340/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "ofs_cr": "https://www.chittorgarh.com/ipo/swara-baby-products-ipo/3186/"
    },
    "flags": [
     "price_band_only"
@@ -79803,11 +79803,11 @@
    "status": "listed",
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=ENCUBE&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/encube-ethicals-ipo/3211/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
     "gmp_history": "https://www.investorgain.com/gmp/encube-ethicals-ipo/2365/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "ofs_cr": "https://www.chittorgarh.com/ipo/encube-ethicals-ipo/3211/"
    },
    "flags": [
     "price_band_only"
@@ -79983,7 +79983,7 @@
     "snii": 11.13,
     "retail": 8.82,
     "total": 9.65,
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "day": 3,
     "employee": null
    },
@@ -80123,7 +80123,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "id": "integris-medtech-2026",
@@ -80135,11 +80135,11 @@
    "status": "listed",
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=INTEGRIS&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/integris-medtech-ipo/2774/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/integris-medtech-ipo/2029/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "refund_date": "https://www.chittorgarh.com/ipo/integris-medtech-ipo/2774/"
    },
    "flags": [
     "price_band_only"
@@ -80260,7 +80260,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "issue_size_cr": 16.54,
@@ -80403,7 +80403,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "issue_size_cr": 550.0,
@@ -80415,11 +80415,11 @@
    "status": "listed",
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=TMCINDIA&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/tmc-transformers-india-ipo/3177/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/tmc-transformers-india-ipo/2332/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "refund_date": "https://www.chittorgarh.com/ipo/tmc-transformers-india-ipo/3177/"
    },
    "flags": [
     "price_band_only"
@@ -80544,7 +80544,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "subscription": {
@@ -80576,10 +80576,10 @@
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=TRAVELPLUS&series=EQ",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "allotment_date": "https://www.chittorgarh.com/ipo/travelstack-tech-ipo/2811/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/travelstack-tech-ipo/2065/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "ofs_cr": "https://www.chittorgarh.com/ipo/travelstack-tech-ipo/2811/"
    },
    "gmp_url": "https://www.investorgain.com/gmp/travelstack-tech-ipo/2065/",
    "board": "mainboard",
@@ -80736,7 +80736,7 @@
     "snii": 4.07,
     "retail": 2.4,
     "total": 21.14,
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "day": 3,
     "employee": null
    },
@@ -80857,11 +80857,11 @@
    "min_lots": 1,
    "sources": {
     "name": "https://www.nseindia.com/api/ipo-detail?symbol=GUJVICTORY&series=EQ",
-    "allotment_date": "https://www.chittorgarh.com/ipo/gujarat-victory-forging-ipo/2975/",
-    "gmp": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/gujarat-victory-forging-ipo/2237/",
     "price_band_low": "https://www.nseindia.com/api/public-past-issues",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "refund_date": "https://www.chittorgarh.com/ipo/gujarat-victory-forging-ipo/2975/"
    },
    "flags": [
     "price_band_only"
@@ -81020,7 +81020,7 @@
     "snii": 17.75,
     "retail": 5.68,
     "total": 7.69,
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "day": 3,
     "employee": null
    },
@@ -81191,6 +81191,445 @@
    "symbol": "YOGIRAJ",
    "security_type": "SME",
    "sector": "Civil Construction",
+   "aliases": []
+  },
+  {
+   "id": "mehta-hitech-industries-2026",
+   "aliases": [
+    "mehta-hitech-2026"
+   ],
+   "gmp": {
+    "rs": 25.0,
+    "as_of": "2026-12-15",
+    "history": [
+     {
+      "date": "2026-12-02",
+      "rs": 24.0
+     },
+     {
+      "date": "2026-12-03",
+      "rs": 28.0
+     },
+     {
+      "date": "2026-12-04",
+      "rs": 30.0
+     },
+     {
+      "date": "2026-12-05",
+      "rs": 29.0
+     },
+     {
+      "date": "2026-12-06",
+      "rs": 29.0
+     },
+     {
+      "date": "2026-12-07",
+      "rs": 28.5
+     },
+     {
+      "date": "2026-12-08",
+      "rs": 23.0
+     },
+     {
+      "date": "2026-12-09",
+      "rs": 24.0
+     },
+     {
+      "date": "2026-12-10",
+      "rs": 21.0
+     },
+     {
+      "date": "2026-12-11",
+      "rs": 24.0
+     },
+     {
+      "date": "2026-12-12",
+      "rs": 25.0
+     },
+     {
+      "date": "2026-12-13",
+      "rs": 25.0
+     },
+     {
+      "date": "2026-12-14",
+      "rs": 25.0
+     },
+     {
+      "date": "2026-12-15",
+      "rs": 25.0
+     }
+    ],
+    "pct": 10.42,
+    "sources": [
+     {
+      "source": "investorgain",
+      "rs": 26.0,
+      "as_of": "2026-12-15",
+      "url": "https://www.investorgain.com/report/live-ipo-gmp/331/"
+     },
+     {
+      "source": "ipowatch",
+      "rs": 24.0,
+      "as_of": "2026-12-14",
+      "url": "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
+     }
+    ],
+    "spread_rs": 2.0,
+    "n_fresh": 2,
+    "disagree": false
+   },
+   "issue_size_cr": 153.24,
+   "name": "Mehta Hitech Industries Limited",
+   "open_date": "2026-12-08",
+   "close_date": "2026-12-10",
+   "allotment_date": "2026-12-11",
+   "listing_date": "2026-12-15",
+   "status": "listed",
+   "sources": {
+    "name": "https://www.nseindia.com/api/ipo-detail?symbol=MEHTAHITEC&series=EQ",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "gmp_history": "https://www.investorgain.com/gmp/mehta-hitech-ipo/2086/",
+    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "fresh_issue_cr": "https://www.chittorgarh.com/ipo/mehta-hitech-ipo/2833/"
+   },
+   "flags": [
+    "price_band_only"
+   ],
+   "gmp_url": "https://www.investorgain.com/gmp/mehta-hitech-ipo/2086/",
+   "board": "mainboard",
+   "exchange": "NSE",
+   "price_band_low": 240.0,
+   "price_band_high": 240.0,
+   "fresh_issue_cr": 153.24,
+   "refund_date": "2026-12-14",
+   "demat_date": "2026-12-14",
+   "face_value": 10.0,
+   "registrar": {
+    "name": "KFIN Technologies Limited",
+    "status_url": "https://ipostatus.kfintech.com/"
+   },
+   "ipo_url": "https://www.chittorgarh.com/ipo/mehta-hitech-ipo/2833/",
+   "issue_price": 240.0,
+   "min_lots": 1,
+   "board_basis": "source",
+   "subscription": {
+    "qib": 65.14,
+    "nii": 227.9,
+    "bnii": 270.35,
+    "snii": 142.98,
+    "retail": 35.21,
+    "employee": 5.4,
+    "total": 82.93,
+    "as_of": "2026-12-10",
+    "day": 3
+   },
+   "listing": {
+    "open": 270.0,
+    "close": 268.7,
+    "high": 275.0,
+    "low": 257.75,
+    "gain_pct": 11.96,
+    "gain_basis": "close"
+   },
+   "lot_size": 60,
+   "ofs_cr": 0.0,
+   "min_investment": 14400.0,
+   "lead_managers": [
+    "Beeline Capital Advisors Private Limited"
+   ],
+   "symbol": "MEHTAHITEC",
+   "anchor_cr": 45.19,
+   "anchor": {
+    "amount_cr": 45.19,
+    "date": "2026-12-07",
+    "lockin_50pct_date": "2027-01-09",
+    "lockin_rest_date": "2027-03-10"
+   },
+   "security_type": "Equity",
+   "sector": "Industrial Products"
+  },
+  {
+   "gmp": {
+    "rs": 7.0,
+    "as_of": "2026-12-15",
+    "history": [
+     {
+      "date": "2026-12-03",
+      "rs": 20.0
+     },
+     {
+      "date": "2026-12-04",
+      "rs": 10.0
+     },
+     {
+      "date": "2026-12-05",
+      "rs": 4.0
+     },
+     {
+      "date": "2026-12-06",
+      "rs": 4.0
+     },
+     {
+      "date": "2026-12-07",
+      "rs": 5.0
+     },
+     {
+      "date": "2026-12-08",
+      "rs": 5.0
+     },
+     {
+      "date": "2026-12-09",
+      "rs": 5.0
+     },
+     {
+      "date": "2026-12-10",
+      "rs": 1.0
+     },
+     {
+      "date": "2026-12-11",
+      "rs": 0.5
+     },
+     {
+      "date": "2026-12-12",
+      "rs": 2.0
+     },
+     {
+      "date": "2026-12-13",
+      "rs": 8.0
+     },
+     {
+      "date": "2026-12-14",
+      "rs": 7.0
+     },
+     {
+      "date": "2026-12-15",
+      "rs": 7.0
+     }
+    ],
+    "pct": 3.15,
+    "sources": [
+     {
+      "source": "investorgain",
+      "rs": 6.0,
+      "as_of": "2026-12-15",
+      "url": "https://www.investorgain.com/report/live-ipo-gmp/331/"
+     },
+     {
+      "source": "ipowatch",
+      "rs": 8.0,
+      "as_of": "2026-12-14",
+      "url": "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
+     }
+    ],
+    "spread_rs": 2.0,
+    "n_fresh": 2,
+    "disagree": false
+   },
+   "id": "milestone-gears-2026",
+   "name": "Milestone Gears Limited",
+   "open_date": "2026-12-08",
+   "close_date": "2026-12-10",
+   "allotment_date": "2026-12-11",
+   "listing_date": "2026-12-15",
+   "status": "listed",
+   "sources": {
+    "name": "https://www.nseindia.com/api/ipo-detail?symbol=MILEGEARS&series=EQ",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "gmp_history": "https://www.investorgain.com/gmp/milestone-gears-ipo/2053/",
+    "ofs_cr": "https://www.chittorgarh.com/ipo/milestone-gears-ipo/2799/"
+   },
+   "flags": [
+    "price_band_only"
+   ],
+   "subscription": {
+    "qib": 2.72,
+    "nii": 0.29,
+    "bnii": 0.21,
+    "snii": 0.45,
+    "retail": 0.33,
+    "total": 1.01,
+    "as_of": "2026-12-10",
+    "day": 3,
+    "employee": null
+   },
+   "listing": {
+    "open": 227.0,
+    "close": 230.15,
+    "high": 238.77,
+    "low": 222.0,
+    "gain_pct": 3.67,
+    "gain_basis": "close"
+   },
+   "board": "mainboard",
+   "board_basis": "source",
+   "min_lots": 1,
+   "refund_date": "2026-12-14",
+   "demat_date": "2026-12-14",
+   "timeline_estimated": false,
+   "issue_size_cr": 975.0,
+   "price_band_low": 222.0,
+   "price_band_high": 222.0,
+   "lot_size": 67,
+   "issue_price": 222.0,
+   "gmp_url": "https://www.investorgain.com/gmp/milestone-gears-ipo/2053/",
+   "exchange": "NSE",
+   "fresh_issue_cr": 800.0,
+   "ofs_cr": 175.0,
+   "face_value": 2.0,
+   "registrar": {
+    "name": "KFin Technologies Limited",
+    "status_url": "https://ipostatus.kfintech.com/"
+   },
+   "ipo_url": "https://www.chittorgarh.com/ipo/milestone-gears-ipo/2799/",
+   "min_investment": 14874.0,
+   "lead_managers": [
+    "JM Financial Limited",
+    "AXIS Capital Limited",
+    "Motilal Oswal Investment Advisors Limited"
+   ],
+   "symbol": "MILEGEARS",
+   "anchor_cr": 292.5,
+   "anchor": {
+    "amount_cr": 292.5,
+    "date": "2026-12-07",
+    "lockin_50pct_date": "2027-01-09",
+    "lockin_rest_date": "2027-03-10"
+   },
+   "security_type": "Equity",
+   "sector": "Auto Components & Equipments",
+   "aliases": []
+  },
+  {
+   "gmp": {
+    "rs": 0.0,
+    "pct": 0.0,
+    "as_of": "2026-12-15",
+    "history": [
+     {
+      "date": "2026-12-04",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-05",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-07",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-08",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-09",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-10",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-11",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-12",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-14",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-15",
+      "rs": 0.0
+     }
+    ],
+    "sources": [
+     {
+      "source": "investorgain",
+      "rs": 0.0,
+      "as_of": "2026-12-15",
+      "url": "https://www.investorgain.com/report/live-ipo-gmp/331/"
+     },
+     {
+      "source": "ipowatch",
+      "rs": 0.0,
+      "as_of": "2026-12-14",
+      "url": "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
+     }
+    ],
+    "spread_rs": 0.0,
+    "n_fresh": 2,
+    "disagree": false
+   },
+   "issue_size_cr": 26.57,
+   "id": "mother-agri-food-2026",
+   "name": "Mother Agri Food Ltd.",
+   "board": "sme",
+   "exchange": "BSE SME",
+   "open_date": "2026-12-08",
+   "close_date": "2026-12-10",
+   "allotment_date": "2026-12-11",
+   "listing_date": "2026-12-15",
+   "price_band_low": 42.0,
+   "price_band_high": 42.0,
+   "lot_size": 3000,
+   "issue_price": 42.0,
+   "flags": [
+    "price_band_only"
+   ],
+   "status": "listed",
+   "min_lots": 2,
+   "min_investment": 252000.0,
+   "sources": {
+    "name": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/sme/0?search=&v=1",
+    "exchange": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/sme/0?search=&v=1",
+    "lot_size": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "gmp_history": "https://www.investorgain.com/gmp/mother-agri-food-ipo/2068/",
+    "refund_date": "https://www.chittorgarh.com/ipo/mother-agri-food-ipo/2814/"
+   },
+   "gmp_url": "https://www.investorgain.com/gmp/mother-agri-food-ipo/2068/",
+   "fresh_issue_cr": 25.24,
+   "refund_date": "2026-12-14",
+   "demat_date": "2026-12-14",
+   "face_value": 10.0,
+   "registrar": {
+    "name": "Purva Sharegistry (India) Pvt.Ltd.",
+    "status_url": "https://www.purvashare.com/investor-service/ipo-query"
+   },
+   "ipo_url": "https://www.chittorgarh.com/ipo/mother-agri-food-ipo/2814/",
+   "board_basis": "source",
+   "subscription": {
+    "qib": 1.8,
+    "nii": 7.16,
+    "bnii": 8.48,
+    "snii": 4.53,
+    "retail": 3.45,
+    "total": 3.79,
+    "as_of": "2026-12-15",
+    "day": 3,
+    "employee": null
+   },
+   "listing": {
+    "open": null,
+    "close": 47.25,
+    "high": null,
+    "low": null,
+    "gain_pct": 12.5,
+    "gain_basis": "close"
+   },
+   "anchor_cr": 7.48,
+   "anchor": {
+    "amount_cr": 7.48,
+    "date": "2026-12-07",
+    "lockin_50pct_date": "2027-01-10",
+    "lockin_rest_date": "2027-03-11"
+   },
    "aliases": []
   }
  ]

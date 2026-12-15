@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-14T19:56:33Z",
+"generated_at": "2026-12-15T23:40:22Z",
 "started": "2026-11-15",
-"n": 1019,
-"n_locked": 20,
+"n": 1022,
+"n_locked": 23,
 "n_backfill": 999,
-"n_pending": 7,
-"hit_rate": 0.8711,
+"n_pending": 6,
+"hit_rate": 0.8713,
 "by_verdict": {
 "apply": {
-"n": 164,
-"n_up": 153,
-"mean_gain": 33.23,
-"median_gain": 27.72
+"n": 165,
+"n_up": 154,
+"mean_gain": 33.1,
+"median_gain": 27.31
 },
 "lean": {
 "n": 449,
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 197,
-"n_up": 74,
-"mean_gain": -2.25,
-"median_gain": -2.98
+"n": 199,
+"n_up": 76,
+"mean_gain": -2.15,
+"median_gain": -2.56
 },
 "watch": {
 "n": 0,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1482,
-"brier_gmp_only": 0.2076,
-"base_rate": 0.7085,
-"range_coverage": 0.7704,
+"brier": 0.1487,
+"brier_gmp_only": 0.2072,
+"base_rate": 0.7094,
+"range_coverage": 0.771,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -68,8 +68,8 @@
 "bin_lo": 0.3,
 "bin_hi": 0.4,
 "pred_mean": 0.3567,
-"obs_rate": 0.3516,
-"n": 91
+"obs_rate": 0.3656,
+"n": 93
 },
 {
 "bin_lo": 0.4,
@@ -102,9 +102,9 @@
 {
 "bin_lo": 0.8,
 "bin_hi": 0.9,
-"pred_mean": 0.8538,
-"obs_rate": 0.8252,
-"n": 103
+"pred_mean": 0.8534,
+"obs_rate": 0.8269,
+"n": 104
 },
 {
 "bin_lo": 0.9,
@@ -116,38 +116,83 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 315,
-"n_called": 205,
-"hit_rate": 0.8927,
-"brier": 0.1329,
-"brier_gmp_only": 0.2071,
-"base_rate": 0.7079,
-"range_coverage": 0.7905,
-"mean_gain": 17.23
+"n": 317,
+"n_called": 206,
+"hit_rate": 0.8932,
+"brier": 0.1334,
+"brier_gmp_only": 0.2063,
+"base_rate": 0.7098,
+"range_coverage": 0.7918,
+"mean_gain": 17.17
 },
 "sme": {
-"n": 704,
+"n": 705,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1551,
-"brier_gmp_only": 0.2078,
-"base_rate": 0.7088,
-"range_coverage": 0.7614,
-"mean_gain": 28.36
+"brier": 0.1555,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7092,
+"range_coverage": 0.7617,
+"mean_gain": 28.34
 }
 },
 "locked_only": {
-"n": 20,
-"n_called": 6,
+"n": 23,
+"n_called": 7,
 "hit_rate": 1.0,
-"brier": 0.1972,
-"brier_gmp_only": 0.2318,
-"base_rate": 0.65,
-"range_coverage": 0.9,
-"mean_gain": 6.84
+"brier": 0.2089,
+"brier_gmp_only": 0.2128,
+"base_rate": 0.6957,
+"range_coverage": 0.913,
+"mean_gain": 7.17
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "mother-agri-food-2026",
+"name": "Mother Agri Food",
+"board": "sme",
+"listing_date": "2026-12-15",
+"lock_stage": "close",
+"p_up": 0.3497,
+"verdict_tier": "avoid",
+"gain_p50": -10.97,
+"gain_p10": -35.39,
+"gain_p90": 18.41,
+"actual_gain_pct": 12.5,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "milestone-gears-2026",
+"name": "Milestone Gears Limited",
+"board": "mainboard",
+"listing_date": "2026-12-15",
+"lock_stage": "close",
+"p_up": 0.3652,
+"verdict_tier": "avoid",
+"gain_p50": -9.62,
+"gain_p10": -27.32,
+"gain_p90": 9.41,
+"actual_gain_pct": 3.67,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "mehta-hitech-industries-2026",
+"name": "Mehta Hitech Industries Limited",
+"board": "mainboard",
+"listing_date": "2026-12-15",
+"lock_stage": "close",
+"p_up": 0.8113,
+"verdict_tier": "apply",
+"gain_p50": 13.13,
+"gain_p10": -4.57,
+"gain_p90": 32.16,
+"actual_gain_pct": 11.96,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "yogiraj-powertech-2026",
 "name": "Yogiraj Powertech Limited",
@@ -9100,51 +9145,6 @@
 "gain_p10": 4.62,
 "gain_p90": 57.64,
 "actual_gain_pct": 35.62,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "oswal-pumps-2025",
-"name": "Oswal Pumps Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-20",
-"lock_stage": "backfill",
-"p_up": 0.744,
-"verdict_tier": "lean",
-"gain_p50": 6.57,
-"gain_p10": -9.87,
-"gain_p90": 25.89,
-"actual_gain_pct": 1.85,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "aten-papers-and-foam-2025",
-"name": "Aten Papers and Foam Ltd.",
-"board": "sme",
-"listing_date": "2025-06-20",
-"lock_stage": "backfill",
-"p_up": 0.5976,
-"verdict_tier": "coinflip",
-"gain_p50": 1.27,
-"gain_p10": -23.47,
-"gain_p90": 29.54,
-"actual_gain_pct": -10.94,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "monolithisch-india-2025",
-"name": "Monolithisch India Ltd.",
-"board": "sme",
-"listing_date": "2025-06-19",
-"lock_stage": "backfill",
-"p_up": 0.9535,
-"verdict_tier": "lean",
-"gain_p50": 31.44,
-"gain_p10": 6.7,
-"gain_p90": 59.71,
-"actual_gain_pct": 70.0,
 "gain_basis": "close",
 "listed_up": true
 }
