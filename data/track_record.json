@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-16T14:49:14Z",
+"generated_at": "2026-12-17T10:21:29Z",
 "started": "2026-11-15",
-"n": 1022,
-"n_locked": 23,
+"n": 1025,
+"n_locked": 26,
 "n_backfill": 999,
-"n_pending": 10,
+"n_pending": 7,
 "hit_rate": 0.8713,
 "by_verdict": {
 "apply": {
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 199,
-"n_up": 76,
-"mean_gain": -2.15,
-"median_gain": -2.56
+"n": 202,
+"n_up": 77,
+"mean_gain": -2.13,
+"median_gain": -2.53
 },
 "watch": {
 "n": 0,
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1487,
-"brier_gmp_only": 0.2072,
-"base_rate": 0.7094,
-"range_coverage": 0.771,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7083,
+"range_coverage": 0.7717,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -67,16 +67,16 @@
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3567,
-"obs_rate": 0.3656,
-"n": 93
+"pred_mean": 0.3566,
+"obs_rate": 0.3579,
+"n": 95
 },
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4428,
-"obs_rate": 0.4783,
-"n": 69
+"pred_mean": 0.4432,
+"obs_rate": 0.4857,
+"n": 70
 },
 {
 "bin_lo": 0.5,
@@ -116,38 +116,83 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 317,
+"n": 319,
 "n_called": 206,
 "hit_rate": 0.8932,
-"brier": 0.1334,
-"brier_gmp_only": 0.2063,
-"base_rate": 0.7098,
-"range_coverage": 0.7918,
-"mean_gain": 17.17
+"brier": 0.1339,
+"brier_gmp_only": 0.2069,
+"base_rate": 0.7085,
+"range_coverage": 0.7931,
+"mean_gain": 17.05
 },
 "sme": {
-"n": 705,
+"n": 706,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1555,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7092,
-"range_coverage": 0.7617,
-"mean_gain": 28.34
+"brier": 0.1554,
+"brier_gmp_only": 0.208,
+"base_rate": 0.7082,
+"range_coverage": 0.762,
+"mean_gain": 28.3
 }
 },
 "locked_only": {
-"n": 23,
+"n": 26,
 "n_called": 7,
 "hit_rate": 1.0,
-"brier": 0.2089,
-"brier_gmp_only": 0.2128,
-"base_rate": 0.6957,
-"range_coverage": 0.913,
-"mean_gain": 7.17
+"brier": 0.2051,
+"brier_gmp_only": 0.2287,
+"base_rate": 0.6538,
+"range_coverage": 0.9231,
+"mean_gain": 6.21
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "veritas-finance-2026",
+"name": "Veritas Finance",
+"board": "mainboard",
+"listing_date": "2026-12-16",
+"lock_stage": "close",
+"p_up": 0.3743,
+"verdict_tier": "avoid",
+"gain_p50": -9.32,
+"gain_p10": -27.02,
+"gain_p90": 9.7,
+"actual_gain_pct": -10.75,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "incred-holdings-2026",
+"name": "InCred Holdings",
+"board": "mainboard",
+"listing_date": "2026-12-16",
+"lock_stage": "close",
+"p_up": 0.4699,
+"verdict_tier": "avoid",
+"gain_p50": -4.47,
+"gain_p10": -22.18,
+"gain_p90": 14.55,
+"actual_gain_pct": 7.46,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "aditya-creative-ornaments-2026",
+"name": "Aditya Creative Ornaments",
+"board": "sme",
+"listing_date": "2026-12-16",
+"lock_stage": "close",
+"p_up": 0.3271,
+"verdict_tier": "avoid",
+"gain_p50": -12.6,
+"gain_p10": -37.02,
+"gain_p90": 16.78,
+"actual_gain_pct": -0.19,
+"gain_basis": "close",
+"listed_up": false
+},
 {
 "id": "mother-agri-food-2026",
 "name": "Mother Agri Food",
@@ -9102,51 +9147,6 @@
 "actual_gain_pct": -21.45,
 "gain_basis": "close",
 "listed_up": false
-},
-{
-"id": "eppeltone-engineers-2025",
-"name": "Eppeltone Engineers Ltd.",
-"board": "sme",
-"listing_date": "2025-06-24",
-"lock_stage": "backfill",
-"p_up": 0.9992,
-"verdict_tier": "lean",
-"gain_p50": 75.14,
-"gain_p10": 50.4,
-"gain_p90": 103.41,
-"actual_gain_pct": 99.49,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "samay-project-services-2025",
-"name": "Samay Project Services Ltd.",
-"board": "sme",
-"listing_date": "2025-06-23",
-"lock_stage": "backfill",
-"p_up": 0.7545,
-"verdict_tier": "lean",
-"gain_p50": 11.4,
-"gain_p10": -13.34,
-"gain_p90": 39.67,
-"actual_gain_pct": 5.88,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "patil-automation-2025",
-"name": "Patil Automation Ltd.",
-"board": "sme",
-"listing_date": "2025-06-23",
-"lock_stage": "backfill",
-"p_up": 0.9401,
-"verdict_tier": "lean",
-"gain_p50": 29.36,
-"gain_p10": 4.62,
-"gain_p90": 57.64,
-"actual_gain_pct": 35.62,
-"gain_basis": "close",
-"listed_up": true
 }
 ]
 }
