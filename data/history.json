@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T10:21:05Z",
+ "generated_at": "2026-12-17T16:53:45Z",
  "rows": [
   {
    "id": "ibl-finance-2024",
@@ -82095,6 +82095,299 @@
    },
    "security_type": "Equity",
    "sector": "Non Banking Financial Company (NBFC)",
+   "aliases": []
+  },
+  {
+   "gmp": {
+    "rs": 104.5,
+    "as_of": "2026-12-16",
+    "history": [
+     {
+      "date": "2026-12-05",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-07",
+      "rs": 29.0
+     },
+     {
+      "date": "2026-12-08",
+      "rs": 50.5
+     },
+     {
+      "date": "2026-12-09",
+      "rs": 65.0
+     },
+     {
+      "date": "2026-12-10",
+      "rs": 83.0
+     },
+     {
+      "date": "2026-12-11",
+      "rs": 80.0
+     },
+     {
+      "date": "2026-12-12",
+      "rs": 83.0
+     },
+     {
+      "date": "2026-12-13",
+      "rs": 82.0
+     },
+     {
+      "date": "2026-12-14",
+      "rs": 97.0
+     },
+     {
+      "date": "2026-12-15",
+      "rs": 97.0
+     },
+     {
+      "date": "2026-12-16",
+      "rs": 104.5
+     }
+    ],
+    "pct": 24.76,
+    "sources": [
+     {
+      "source": "investorgain",
+      "rs": 107.0,
+      "as_of": "2026-12-16",
+      "url": "https://www.investorgain.com/report/live-ipo-gmp/331/"
+     },
+     {
+      "source": "ipowatch",
+      "rs": 102.0,
+      "as_of": "2026-12-16",
+      "url": "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
+     }
+    ],
+    "spread_rs": 5.0,
+    "n_fresh": 2,
+    "disagree": false
+   },
+   "id": "lalbaba-engineering-2026",
+   "name": "Lalbaba Engineering Limited",
+   "open_date": "2026-12-10",
+   "close_date": "2026-12-14",
+   "allotment_date": "2026-12-15",
+   "listing_date": "2026-12-17",
+   "status": "listed",
+   "sources": {
+    "name": "https://www.nseindia.com/api/ipo-detail?symbol=LALBABA&series=EQ",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "gmp_history": "https://www.investorgain.com/gmp/lalbaba-engineering-ipo/1929/",
+    "ofs_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "refund_date": "https://www.chittorgarh.com/ipo/lalbaba-engineering-ipo/2660/"
+   },
+   "flags": [
+    "price_band_only"
+   ],
+   "subscription": {
+    "qib": 141.11,
+    "nii": 67.08,
+    "bnii": 73.58,
+    "snii": 54.07,
+    "retail": 16.04,
+    "total": 62.71,
+    "as_of": "2026-12-14",
+    "day": 3,
+    "employee": null
+   },
+   "listing": {
+    "open": null,
+    "close": 540.85,
+    "high": null,
+    "low": null,
+    "gain_pct": 28.16,
+    "gain_basis": "close"
+   },
+   "min_lots": 1,
+   "refund_date": "2026-12-16",
+   "demat_date": "2026-12-16",
+   "timeline_estimated": false,
+   "board": "mainboard",
+   "board_basis": "source",
+   "issue_size_cr": 967.0,
+   "price_band_low": 422.0,
+   "price_band_high": 422.0,
+   "lot_size": 35,
+   "issue_price": 422.0,
+   "gmp_url": "https://www.investorgain.com/gmp/lalbaba-engineering-ipo/1929/",
+   "exchange": "NSE",
+   "fresh_issue_cr": 680.0,
+   "ofs_cr": 287.0,
+   "face_value": 5.0,
+   "registrar": {
+    "name": "MUFG Intime India Private Limited",
+    "status_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"
+   },
+   "ipo_url": "https://www.chittorgarh.com/ipo/lalbaba-engineering-ipo/2660/",
+   "min_investment": 14770.0,
+   "lead_managers": [
+    "IIFL Capital Services Limited",
+    "Motilal Oswal Investment Advisors Limited",
+    "Nuvama Wealth Management Limited"
+   ],
+   "symbol": "LALBABA",
+   "anchor_cr": 290.1,
+   "anchor": {
+    "amount_cr": 290.1,
+    "date": "2026-12-09",
+    "lockin_50pct_date": "2027-01-13",
+    "lockin_rest_date": "2027-03-14"
+   },
+   "security_type": "Equity",
+   "sector": "Other Industrial Products",
+   "aliases": []
+  },
+  {
+   "id": "social-worth-technologies-2026",
+   "name": "Social Worth Technologies Limited",
+   "open_date": "2026-12-10",
+   "close_date": "2026-12-14",
+   "allotment_date": "2026-12-15",
+   "listing_date": "2026-12-17",
+   "status": "listed",
+   "sources": {
+    "name": "https://www.nseindia.com/api/ipo-detail?symbol=FIBE&series=EQ",
+    "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
+    "gmp_history": "https://www.investorgain.com/gmp/social-worth-technologies-ipo/2319/",
+    "refund_date": "https://www.chittorgarh.com/ipo/social-worth-technologies-ipo/3164/",
+    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "ofs_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+   },
+   "flags": [
+    "price_band_only"
+   ],
+   "gmp": {
+    "history": [
+     {
+      "date": "2026-12-05",
+      "rs": 0.0
+     },
+     {
+      "date": "2026-12-07",
+      "rs": 8.0
+     },
+     {
+      "date": "2026-12-08",
+      "rs": 7.0
+     },
+     {
+      "date": "2026-12-09",
+      "rs": 7.0
+     },
+     {
+      "date": "2026-12-10",
+      "rs": 2.0
+     },
+     {
+      "date": "2026-12-11",
+      "rs": 4.0
+     },
+     {
+      "date": "2026-12-12",
+      "rs": 4.5
+     },
+     {
+      "date": "2026-12-13",
+      "rs": 6.0
+     },
+     {
+      "date": "2026-12-14",
+      "rs": 2.25
+     },
+     {
+      "date": "2026-12-15",
+      "rs": 1.5
+     },
+     {
+      "date": "2026-12-16",
+      "rs": 1.55
+     }
+    ],
+    "rs": 1.55,
+    "pct": 0.87,
+    "as_of": "2026-12-16",
+    "sources": [
+     {
+      "source": "investorgain",
+      "rs": 1.6,
+      "as_of": "2026-12-16",
+      "url": "https://www.investorgain.com/report/live-ipo-gmp/331/"
+     },
+     {
+      "source": "ipowatch",
+      "rs": 1.5,
+      "as_of": "2026-12-16",
+      "url": "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
+     }
+    ],
+    "spread_rs": 0.1,
+    "n_fresh": 2,
+    "disagree": false
+   },
+   "subscription": {
+    "qib": 7.37,
+    "nii": 2.09,
+    "bnii": 2.55,
+    "snii": 1.19,
+    "retail": 0.58,
+    "employee": 1.84,
+    "total": 2.79,
+    "as_of": "2026-12-14",
+    "day": 3
+   },
+   "listing": {
+    "open": null,
+    "close": 193.0,
+    "high": null,
+    "low": null,
+    "gain_pct": 7.82,
+    "gain_basis": "close"
+   },
+   "board": "mainboard",
+   "board_basis": "source",
+   "min_lots": 1,
+   "refund_date": "2026-12-16",
+   "demat_date": "2026-12-16",
+   "timeline_estimated": false,
+   "gmp_url": "https://www.investorgain.com/gmp/social-worth-technologies-ipo/2319/",
+   "exchange": "NSE",
+   "fresh_issue_cr": 750.0,
+   "face_value": 5.0,
+   "registrar": {
+    "name": "MUFG Intime India Private Limited",
+    "status_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"
+   },
+   "ipo_url": "https://www.chittorgarh.com/ipo/social-worth-technologies-ipo/3164/",
+   "issue_size_cr": 1418.39,
+   "price_band_low": 179.0,
+   "price_band_high": 179.0,
+   "lot_size": 83,
+   "issue_price": 179.0,
+   "ofs_cr": 668.2,
+   "min_investment": 14857.0,
+   "lead_managers": [
+    "Kotak Mahindra Capital Company Limited",
+    "Axis Capital Limited",
+    "DAM Capital Advisors Limited",
+    "JM Financial Limited"
+   ],
+   "symbol": "FIBE",
+   "anchor_cr": 424.32,
+   "anchor": {
+    "amount_cr": 424.32,
+    "date": "2026-12-09",
+    "lockin_50pct_date": "2027-01-13",
+    "lockin_rest_date": "2027-03-14"
+   },
+   "security_type": "Equity",
+   "sector": "Other Financial Services",
    "aliases": []
   }
  ]

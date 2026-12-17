@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-17T10:21:29Z",
+"generated_at": "2026-12-17T16:54:33Z",
 "started": "2026-11-15",
-"n": 1025,
-"n_locked": 26,
+"n": 1027,
+"n_locked": 28,
 "n_backfill": 999,
-"n_pending": 7,
-"hit_rate": 0.8713,
+"n_pending": 5,
+"hit_rate": 0.8715,
 "by_verdict": {
 "apply": {
-"n": 165,
-"n_up": 154,
-"mean_gain": 33.1,
-"median_gain": 27.31
+"n": 166,
+"n_up": 155,
+"mean_gain": 33.07,
+"median_gain": 27.72
 },
 "lean": {
 "n": 449,
@@ -26,10 +26,10 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 202,
-"n_up": 77,
-"mean_gain": -2.13,
-"median_gain": -2.53
+"n": 203,
+"n_up": 78,
+"mean_gain": -2.09,
+"median_gain": -2.5
 },
 "watch": {
 "n": 0,
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1487,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7083,
-"range_coverage": 0.7717,
+"brier_gmp_only": 0.2074,
+"base_rate": 0.7089,
+"range_coverage": 0.7722,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4432,
-"obs_rate": 0.4857,
-"n": 70
+"pred_mean": 0.4434,
+"obs_rate": 0.493,
+"n": 71
 },
 {
 "bin_lo": 0.5,
@@ -109,21 +109,21 @@
 {
 "bin_lo": 0.9,
 "bin_hi": 1.0,
-"pred_mean": 0.98,
+"pred_mean": 0.9799,
 "obs_rate": 0.9832,
-"n": 357
+"n": 358
 }
 ],
 "by_board": {
 "mainboard": {
-"n": 319,
-"n_called": 206,
-"hit_rate": 0.8932,
-"brier": 0.1339,
-"brier_gmp_only": 0.2069,
-"base_rate": 0.7085,
-"range_coverage": 0.7931,
-"mean_gain": 17.05
+"n": 321,
+"n_called": 207,
+"hit_rate": 0.8937,
+"brier": 0.134,
+"brier_gmp_only": 0.2061,
+"base_rate": 0.7103,
+"range_coverage": 0.7944,
+"mean_gain": 17.06
 },
 "sme": {
 "n": 706,
@@ -137,17 +137,47 @@
 }
 },
 "locked_only": {
-"n": 26,
-"n_called": 7,
+"n": 28,
+"n_called": 8,
 "hit_rate": 1.0,
-"brier": 0.2051,
-"brier_gmp_only": 0.2287,
-"base_rate": 0.6538,
-"range_coverage": 0.9231,
-"mean_gain": 6.21
+"brier": 0.201,
+"brier_gmp_only": 0.2177,
+"base_rate": 0.6786,
+"range_coverage": 0.9286,
+"mean_gain": 7.05
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "social-worth-technologies-2026",
+"name": "Social Worth Technologies Limited",
+"board": "mainboard",
+"listing_date": "2026-12-17",
+"lock_stage": "close",
+"p_up": 0.4598,
+"verdict_tier": "avoid",
+"gain_p50": -5.86,
+"gain_p10": -22.57,
+"gain_p90": 13.27,
+"actual_gain_pct": 7.82,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "lalbaba-engineering-2026",
+"name": "Lalbaba Engineering Limited",
+"board": "mainboard",
+"listing_date": "2026-12-17",
+"lock_stage": "close",
+"p_up": 0.9432,
+"verdict_tier": "apply",
+"gain_p50": 27.7,
+"gain_p10": 10.99,
+"gain_p90": 46.83,
+"actual_gain_pct": 28.16,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "veritas-finance-2026",
 "name": "Veritas Finance",
@@ -9115,36 +9145,6 @@
 "gain_p10": -22.51,
 "gain_p90": 30.5,
 "actual_gain_pct": -1.04,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "influx-healthtech-2025",
-"name": "Influx Healthtech Ltd.",
-"board": "sme",
-"listing_date": "2025-06-25",
-"lock_stage": "backfill",
-"p_up": 0.9244,
-"verdict_tier": "lean",
-"gain_p50": 27.22,
-"gain_p10": 2.48,
-"gain_p90": 55.5,
-"actual_gain_pct": 31.46,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "arisinfra-solutions-2025",
-"name": "Arisinfra Solutions Ltd.",
-"board": "mainboard",
-"listing_date": "2025-06-25",
-"lock_stage": "backfill",
-"p_up": 0.359,
-"verdict_tier": "avoid",
-"gain_p50": -8.32,
-"gain_p10": -24.76,
-"gain_p90": 11.0,
-"actual_gain_pct": -21.45,
 "gain_basis": "close",
 "listed_up": false
 }
