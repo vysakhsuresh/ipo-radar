@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-18T10:02:53Z",
+"generated_at": "2026-12-18T16:32:45Z",
 "started": "2026-11-15",
-"n": 1027,
-"n_locked": 28,
+"n": 1030,
+"n_locked": 31,
 "n_backfill": 999,
-"n_pending": 9,
-"hit_rate": 0.8715,
+"n_pending": 6,
+"hit_rate": 0.8718,
 "by_verdict": {
 "apply": {
-"n": 166,
-"n_up": 155,
-"mean_gain": 33.07,
-"median_gain": 27.72
+"n": 167,
+"n_up": 156,
+"mean_gain": 33.11,
+"median_gain": 28.13
 },
 "lean": {
 "n": 449,
@@ -26,9 +26,9 @@
 "median_gain": 0.48
 },
 "avoid": {
-"n": 203,
-"n_up": 78,
-"mean_gain": -2.09,
+"n": 205,
+"n_up": 79,
+"mean_gain": -2.12,
 "median_gain": -2.5
 },
 "watch": {
@@ -40,8 +40,8 @@
 },
 "brier": 0.1487,
 "brier_gmp_only": 0.2074,
-"base_rate": 0.7089,
-"range_coverage": 0.7722,
+"base_rate": 0.7087,
+"range_coverage": 0.7728,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -60,9 +60,9 @@
 {
 "bin_lo": 0.2,
 "bin_hi": 0.3,
-"pred_mean": 0.27,
-"obs_rate": 0.125,
-"n": 24
+"pred_mean": 0.2697,
+"obs_rate": 0.12,
+"n": 25
 },
 {
 "bin_lo": 0.3,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4434,
-"obs_rate": 0.493,
-"n": 71
+"pred_mean": 0.4435,
+"obs_rate": 0.5,
+"n": 72
 },
 {
 "bin_lo": 0.5,
@@ -110,44 +110,89 @@
 "bin_lo": 0.9,
 "bin_hi": 1.0,
 "pred_mean": 0.9799,
-"obs_rate": 0.9832,
-"n": 358
+"obs_rate": 0.9833,
+"n": 359
 }
 ],
 "by_board": {
 "mainboard": {
-"n": 321,
-"n_called": 207,
-"hit_rate": 0.8937,
-"brier": 0.134,
-"brier_gmp_only": 0.2061,
-"base_rate": 0.7103,
-"range_coverage": 0.7944,
-"mean_gain": 17.06
+"n": 323,
+"n_called": 208,
+"hit_rate": 0.8942,
+"brier": 0.1341,
+"brier_gmp_only": 0.2053,
+"base_rate": 0.7121,
+"range_coverage": 0.7957,
+"mean_gain": 17.12
 },
 "sme": {
-"n": 706,
+"n": 707,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1554,
-"brier_gmp_only": 0.208,
-"base_rate": 0.7082,
-"range_coverage": 0.762,
-"mean_gain": 28.3
+"brier": 0.1553,
+"brier_gmp_only": 0.2084,
+"base_rate": 0.7072,
+"range_coverage": 0.7624,
+"mean_gain": 28.22
 }
 },
 "locked_only": {
-"n": 28,
-"n_called": 8,
+"n": 31,
+"n_called": 9,
 "hit_rate": 1.0,
-"brier": 0.201,
-"brier_gmp_only": 0.2177,
-"base_rate": 0.6786,
-"range_coverage": 0.9286,
-"mean_gain": 7.05
+"brier": 0.1935,
+"brier_gmp_only": 0.216,
+"base_rate": 0.6774,
+"range_coverage": 0.9355,
+"mean_gain": 7.32
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "oravel-stays-2026",
+"name": "Oravel Stays Limited",
+"board": "mainboard",
+"listing_date": "2026-12-18",
+"lock_stage": "close",
+"p_up": 0.4515,
+"verdict_tier": "avoid",
+"gain_p50": -5.49,
+"gain_p10": -22.2,
+"gain_p90": 13.64,
+"actual_gain_pct": 13.23,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "govindah-nutrition-2026",
+"name": "Govindah Nutrition",
+"board": "sme",
+"listing_date": "2026-12-18",
+"lock_stage": "close",
+"p_up": 0.2625,
+"verdict_tier": "avoid",
+"gain_p50": -19.78,
+"gain_p10": -44.3,
+"gain_p90": 8.85,
+"actual_gain_pct": -23.99,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "atomberg-technologies-2026",
+"name": "Atomberg Technologies Limited",
+"board": "mainboard",
+"listing_date": "2026-12-18",
+"lock_stage": "close",
+"p_up": 0.9884,
+"verdict_tier": "apply",
+"gain_p50": 43.23,
+"gain_p10": 26.52,
+"gain_p90": 62.36,
+"actual_gain_pct": 40.12,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "social-worth-technologies-2026",
 "name": "Social Worth Technologies Limited",
@@ -9100,51 +9145,6 @@
 "gain_p10": -11.89,
 "gain_p90": 41.12,
 "actual_gain_pct": -3.14,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "safe-enterprises-retail-fixtures-2025",
-"name": "Safe Enterprises Retail Fixtures Ltd.",
-"board": "sme",
-"listing_date": "2025-06-27",
-"lock_stage": "backfill",
-"p_up": 0.4626,
-"verdict_tier": "avoid",
-"gain_p50": -4.7,
-"gain_p10": -29.44,
-"gain_p90": 23.57,
-"actual_gain_pct": 14.89,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "mayasheel-ventures-2025",
-"name": "Mayasheel Ventures Ltd.",
-"board": "sme",
-"listing_date": "2025-06-27",
-"lock_stage": "backfill",
-"p_up": 0.9547,
-"verdict_tier": "lean",
-"gain_p50": 32.29,
-"gain_p10": 7.55,
-"gain_p90": 60.56,
-"actual_gain_pct": 29.57,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "aakaar-medical-technologies-2025",
-"name": "Aakaar Medical Technologies Ltd.",
-"board": "sme",
-"listing_date": "2025-06-27",
-"lock_stage": "backfill",
-"p_up": 0.6134,
-"verdict_tier": "coinflip",
-"gain_p50": 2.23,
-"gain_p10": -22.51,
-"gain_p90": 30.5,
-"actual_gain_pct": -1.04,
 "gain_basis": "close",
 "listed_up": false
 }
