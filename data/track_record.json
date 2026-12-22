@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-22T10:42:28Z",
+"generated_at": "2026-12-22T18:13:19Z",
 "started": "2026-11-15",
-"n": 1030,
-"n_locked": 31,
+"n": 1034,
+"n_locked": 35,
 "n_backfill": 999,
-"n_pending": 13,
+"n_pending": 9,
 "hit_rate": 0.8718,
 "by_verdict": {
 "apply": {
@@ -20,15 +20,15 @@
 "median_gain": 28.69
 },
 "coinflip": {
-"n": 209,
+"n": 211,
 "n_up": 114,
-"mean_gain": 1.63,
-"median_gain": 0.48
+"mean_gain": 1.48,
+"median_gain": 0.47
 },
 "avoid": {
-"n": 205,
-"n_up": 79,
-"mean_gain": -2.12,
+"n": 207,
+"n_up": 81,
+"mean_gain": -2.07,
 "median_gain": -2.5
 },
 "watch": {
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1487,
-"brier_gmp_only": 0.2074,
-"base_rate": 0.7087,
-"range_coverage": 0.7728,
+"brier": 0.1497,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7079,
+"range_coverage": 0.7737,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -60,16 +60,16 @@
 {
 "bin_lo": 0.2,
 "bin_hi": 0.3,
-"pred_mean": 0.2697,
-"obs_rate": 0.12,
-"n": 25
+"pred_mean": 0.2708,
+"obs_rate": 0.1538,
+"n": 26
 },
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3566,
-"obs_rate": 0.3579,
-"n": 95
+"pred_mean": 0.3563,
+"obs_rate": 0.3646,
+"n": 96
 },
 {
 "bin_lo": 0.4,
@@ -81,16 +81,16 @@
 {
 "bin_lo": 0.5,
 "bin_hi": 0.6,
-"pred_mean": 0.5718,
-"obs_rate": 0.514,
-"n": 107
+"pred_mean": 0.5717,
+"obs_rate": 0.5093,
+"n": 108
 },
 {
 "bin_lo": 0.6,
 "bin_hi": 0.7,
-"pred_mean": 0.6398,
-"obs_rate": 0.5525,
-"n": 181
+"pred_mean": 0.64,
+"obs_rate": 0.5495,
+"n": 182
 },
 {
 "bin_lo": 0.7,
@@ -126,28 +126,88 @@
 "mean_gain": 17.12
 },
 "sme": {
-"n": 707,
+"n": 711,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1553,
-"brier_gmp_only": 0.2084,
-"base_rate": 0.7072,
-"range_coverage": 0.7624,
-"mean_gain": 28.22
+"brier": 0.1569,
+"brier_gmp_only": 0.2087,
+"base_rate": 0.706,
+"range_coverage": 0.7637,
+"mean_gain": 28.03
 }
 },
 "locked_only": {
-"n": 31,
+"n": 35,
 "n_called": 9,
 "hit_rate": 1.0,
-"brier": 0.1935,
-"brier_gmp_only": 0.216,
-"base_rate": 0.6774,
-"range_coverage": 0.9355,
-"mean_gain": 7.32
+"brier": 0.2204,
+"brier_gmp_only": 0.2232,
+"base_rate": 0.6571,
+"range_coverage": 0.9429,
+"mean_gain": 5.84
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "paptech-corp-2026",
+"name": "Paptech Corp",
+"board": "sme",
+"listing_date": "2026-12-22",
+"lock_stage": "close",
+"p_up": 0.2986,
+"verdict_tier": "avoid",
+"gain_p50": -13.2,
+"gain_p10": -37.9,
+"gain_p90": 14.98,
+"actual_gain_pct": 0.57,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "meta-tech-ventures-2026",
+"name": "Meta Tech Ventures",
+"board": "sme",
+"listing_date": "2026-12-22",
+"lock_stage": "close",
+"p_up": 0.563,
+"verdict_tier": "coinflip",
+"gain_p50": -2.04,
+"gain_p10": -26.73,
+"gain_p90": 26.14,
+"actual_gain_pct": -16.12,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "dasra-healthcare-2026",
+"name": "Dasra Healthcare Limited",
+"board": "sme",
+"listing_date": "2026-12-22",
+"lock_stage": "close",
+"p_up": 0.6725,
+"verdict_tier": "coinflip",
+"gain_p50": 3.41,
+"gain_p10": -21.29,
+"gain_p90": 31.58,
+"actual_gain_pct": -11.86,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "alps-digital-devices-2026",
+"name": "Alps Digital Devices Limited",
+"board": "sme",
+"listing_date": "2026-12-22",
+"lock_stage": "close",
+"p_up": 0.3251,
+"verdict_tier": "avoid",
+"gain_p50": -11.6,
+"gain_p10": -36.29,
+"gain_p90": 16.58,
+"actual_gain_pct": 5.0,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "oravel-stays-2026",
 "name": "Oravel Stays Limited",
@@ -9085,66 +9145,6 @@
 "gain_p10": -22.5,
 "gain_p90": 30.51,
 "actual_gain_pct": -6.04,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "globe-civil-projects-2025",
-"name": "Globe Civil Projects Ltd.",
-"board": "mainboard",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.9819,
-"verdict_tier": "apply",
-"gain_p50": 40.61,
-"gain_p10": 24.17,
-"gain_p90": 59.93,
-"actual_gain_pct": 33.04,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "ellenbarrie-industrial-gases-2025",
-"name": "Ellenbarrie Industrial Gases Ltd.",
-"board": "mainboard",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.8239,
-"verdict_tier": "apply",
-"gain_p50": 11.91,
-"gain_p10": -4.53,
-"gain_p90": 31.23,
-"actual_gain_pct": 33.65,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "ajc-jewel-manufacturers-2025",
-"name": "AJC Jewel Manufacturers Ltd.",
-"board": "sme",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.3665,
-"verdict_tier": "avoid",
-"gain_p50": -8.97,
-"gain_p10": -33.71,
-"gain_p90": 19.3,
-"actual_gain_pct": 0.41,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "abram-food-2025",
-"name": "Abram Food Ltd.",
-"board": "sme",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.7736,
-"verdict_tier": "lean",
-"gain_p50": 12.85,
-"gain_p10": -11.89,
-"gain_p90": 41.12,
-"actual_gain_pct": -3.14,
 "gain_basis": "close",
 "listed_up": false
 }
