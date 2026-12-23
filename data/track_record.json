@@ -1,11 +1,11 @@
 {
-"generated_at": "2026-12-23T10:43:27Z",
+"generated_at": "2026-12-23T18:08:49Z",
 "started": "2026-11-15",
-"n": 1034,
-"n_locked": 35,
+"n": 1036,
+"n_locked": 37,
 "n_backfill": 999,
-"n_pending": 11,
-"hit_rate": 0.8718,
+"n_pending": 9,
+"hit_rate": 0.872,
 "by_verdict": {
 "apply": {
 "n": 167,
@@ -14,10 +14,10 @@
 "median_gain": 28.13
 },
 "lean": {
-"n": 449,
-"n_up": 381,
-"mean_gain": 44.65,
-"median_gain": 28.69
+"n": 450,
+"n_up": 382,
+"mean_gain": 44.55,
+"median_gain": 28.67
 },
 "coinflip": {
 "n": 211,
@@ -26,10 +26,10 @@
 "median_gain": 0.47
 },
 "avoid": {
-"n": 207,
-"n_up": 81,
-"mean_gain": -2.07,
-"median_gain": -2.5
+"n": 208,
+"n_up": 82,
+"mean_gain": -2.05,
+"median_gain": -2.4
 },
 "watch": {
 "n": 0,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1497,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7079,
-"range_coverage": 0.7737,
+"brier": 0.1499,
+"brier_gmp_only": 0.2074,
+"base_rate": 0.7085,
+"range_coverage": 0.7741,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4435,
-"obs_rate": 0.5,
-"n": 72
+"pred_mean": 0.4438,
+"obs_rate": 0.5068,
+"n": 73
 },
 {
 "bin_lo": 0.5,
@@ -88,9 +88,9 @@
 {
 "bin_lo": 0.6,
 "bin_hi": 0.7,
-"pred_mean": 0.64,
-"obs_rate": 0.5495,
-"n": 182
+"pred_mean": 0.6399,
+"obs_rate": 0.5519,
+"n": 183
 },
 {
 "bin_lo": 0.7,
@@ -116,14 +116,14 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 323,
-"n_called": 208,
-"hit_rate": 0.8942,
-"brier": 0.1341,
-"brier_gmp_only": 0.2053,
-"base_rate": 0.7121,
-"range_coverage": 0.7957,
-"mean_gain": 17.12
+"n": 325,
+"n_called": 209,
+"hit_rate": 0.8947,
+"brier": 0.1346,
+"brier_gmp_only": 0.2045,
+"base_rate": 0.7138,
+"range_coverage": 0.7969,
+"mean_gain": 17.03
 },
 "sme": {
 "n": 711,
@@ -137,17 +137,47 @@
 }
 },
 "locked_only": {
-"n": 35,
-"n_called": 9,
+"n": 37,
+"n_called": 10,
 "hit_rate": 1.0,
-"brier": 0.2204,
-"brier_gmp_only": 0.2232,
-"base_rate": 0.6571,
-"range_coverage": 0.9429,
-"mean_gain": 5.84
+"brier": 0.22,
+"brier_gmp_only": 0.2152,
+"base_rate": 0.6757,
+"range_coverage": 0.9459,
+"mean_gain": 5.64
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "svatantra-microfin-2026",
+"name": "Svatantra Microfin",
+"board": "mainboard",
+"listing_date": "2026-12-23",
+"lock_stage": "close",
+"p_up": 0.4622,
+"verdict_tier": "avoid",
+"gain_p50": -5.64,
+"gain_p10": -22.01,
+"gain_p90": 13.75,
+"actual_gain_pct": 2.27,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "sillverton-industries-2026",
+"name": "Sillverton Industries",
+"board": "mainboard",
+"listing_date": "2026-12-23",
+"lock_stage": "close",
+"p_up": 0.6331,
+"verdict_tier": "lean",
+"gain_p50": 1.08,
+"gain_p10": -15.28,
+"gain_p90": 20.48,
+"actual_gain_pct": 1.85,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "paptech-corp-2026",
 "name": "Paptech Corp",
@@ -9117,36 +9147,6 @@
 "actual_gain_pct": 9.41,
 "gain_basis": "close",
 "listed_up": true
-},
-{
-"id": "kalpataru-2025",
-"name": "Kalpataru Ltd.",
-"board": "mainboard",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.3916,
-"verdict_tier": "avoid",
-"gain_p50": -8.03,
-"gain_p10": -24.47,
-"gain_p90": 11.29,
-"actual_gain_pct": 4.58,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "icon-facilitators-2025",
-"name": "Icon Facilitators Ltd.",
-"board": "sme",
-"listing_date": "2025-07-01",
-"lock_stage": "backfill",
-"p_up": 0.6109,
-"verdict_tier": "coinflip",
-"gain_p50": 2.24,
-"gain_p10": -22.5,
-"gain_p90": 30.51,
-"actual_gain_pct": -6.04,
-"gain_basis": "close",
-"listed_up": false
 }
 ]
 }
