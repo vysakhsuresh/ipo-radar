@@ -1190,12 +1190,8 @@
   function markApplied(id) {
     const e = newEntry(id); if (!e) return;
     JOURNAL = JOURNAL.filter(x => x.id !== id); JOURNAL.unshift(e); saveJournal();
-    // the first "I applied" turns on the result-day reminder (once; turning it off later sticks)
+    // alerts stay off until the person turns them on (privacy policy); the Today card offers it
     let msg = t('Marked. Tap again to change accounts.');
-    if (N && !load('allot_alert_auto', false)) {
-      store('allot_alert_auto', true);
-      if (!ALERTS.allotment) { ALERTS.allotment = true; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); }
-    }
     if (N && ALERTS.allotment && e.allot) msg = t('Marked. Reminder on {d} evening.', { d: dshort(e.allot) });
     toast(msg);
     rerender();
@@ -1427,7 +1423,10 @@
     group(t('Result is out: tell us what it said'), '', waiting, x => el('div', null, row(x, [checkBtn(x, false)]), said(x)));
     for (const d of [...later.keys()].sort()) group(t('Result on {d}', { d: relDay(d) === dday(d) ? dday(d) : relDay(d) + ', ' + dshort(d) }), '', later.get(d), x => row(x, null));
     group(t('Recently'), '', recent, x => row(x, [el('span', { class: 'tag ' + (x.res === 'none' ? '' : 'open-ok'), text: t(RESULT_TEXT[x.res]) }), x.res !== 'none' ? el('button', { type: 'button', class: 'icon-btn sm', 'aria-label': t('Share the good news'), onclick: () => shareAllottedCard(x.e) }, icon('share')) : null]));
-    if (later.size && !today.length && !waiting.length) card.append(el('p', { class: 'tiny muted', text: N && ALERTS.allotment ? t('We will remind you on the evening of result day, when results are usually out.') : t('Come back on result day; the check opens from here.') }));
+    if (N && !ALERTS.allotment && (later.size || today.length)) {
+      card.append(el('div', { class: 'al-said' }, el('span', { class: 'small grow', text: t('Remind me on the evening of result day?') }),
+        el('button', { type: 'button', class: 'btn sm', onclick: () => { ALERTS.allotment = true; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); toast(t('Done. We will remind you on result day.')); rerender(); } }, icon('bell'), t('Remind me'))));
+    } else if (later.size && !today.length && !waiting.length) card.append(el('p', { class: 'tiny muted', text: N && ALERTS.allotment ? t('We will remind you on the evening of result day, when results are usually out.') : t('Come back on result day; the check opens from here.') }));
     return card;
   }
 
@@ -1541,15 +1540,21 @@
     const r = BYID.get(e.id), i = r ? r.eff : null, s = r ? r.score : null;
     const cv = document.createElement('canvas'); cv.width = CARD.w; cv.height = CARD.h; const c = cv.getContext('2d');
     await fontsReady(); cardHead(c, await logoImg(), t('Indian IPOs, in plain words'));
-    const p = CARD.pad; let y = 290;
-    c.fillStyle = CP.goodSoft; rr(c, p, y - 70, CARD.w - 2 * p, 420, 30); c.fill();
-    c.fillStyle = CP.good; c.font = cFont(44, 700); c.fillText(t('I got shares in'), p + 44, y + 10);
-    c.fillStyle = CP.ink; c.font = cFont(64, 700); y = wrapT(c, e.name, p + 44, y + 96, CARD.w - 2 * p - 88, 74, 3);
+    // one centred panel that fills the 4:5 picture, then two facts above the footer
+    const p = CARD.pad, cx = CARD.w / 2, top = 228, ph = 740;
+    c.fillStyle = CP.goodSoft; rr(c, p, top, CARD.w - 2 * p, ph, 36); c.fill();
+    c.fillStyle = CP.goodFill; c.beginPath(); c.arc(cx, top + 150, 78, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 16; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(cx - 34, top + 152); c.lineTo(cx - 8, top + 178); c.lineTo(cx + 38, top + 124); c.stroke();
+    c.textAlign = 'center';
+    c.fillStyle = CP.good; c.font = cFont(44, 700); c.fillText(t('I got shares in'), cx, top + 312);
+    c.fillStyle = CP.ink; c.font = cFont(76, 700); let y = wrapT(c, e.name, cx, top + 412, CARD.w - 2 * p - 120, 88, 3);
     const al = s && s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : (e.exp && fin(e.exp.p) ? e.exp.p : null);
-    c.fillStyle = CP.ink2; c.font = cFont(30, 500);
-    if (al !== null && al < 0.999) wrapT(c, t('Only about {a} applicants got shares.', { a: allotText(al) }), p + 44, y + 20, CARD.w - 2 * p - 88, 40, 2);
-    y = 760;
-    const bw = (CARD.w - 2 * p - 24) / 2, bh = 210;
+    c.fillStyle = CP.ink2; c.font = cFont(32, 500);
+    if (al !== null && al < 0.999) wrapT(c, t('Only about {a} applicants got shares.', { a: allotText(al) }), cx, Math.min(y + 24, top + ph - 70), CARD.w - 2 * p - 120, 42, 2);
+    c.textAlign = 'left';
+    y = top + ph + 32;
+    const bw = (CARD.w - 2 * p - 24) / 2, bh = 190;
     const lg = i && i.listing && fin(i.listing.gain_pct) ? Number(i.listing.gain_pct) : null;
     statC(c, p, y, bw, bh, t('Listing day'), lg !== null ? pct(lg, 1) : (i && i.listing_date ? dshort(i.listing_date) : '–'), lg !== null ? t('versus the issue price') : t('shares start trading'), lg === null ? CP.ink : lg > 0 ? CP.good : CP.crit);
     statC(c, p + bw + 24, y, bw, bh, t('Board'), boardName(e.board), i && i.registrar ? t('result by {r}', { r: regKnownName(i.registrar) }) : '', CP.ink);
@@ -2698,6 +2703,9 @@
     "Change": "बदलें",
     "Check again": "फिर से देखें",
     "After listing": "लिस्टिंग के बाद",
+    "Remind me on the evening of result day?": "रिज़ल्ट वाले दिन शाम को याद दिलाएं?",
+    "Remind me": "याद दिलाएं",
+    "Done. We will remind you on result day.": "हो गया। रिज़ल्ट वाले दिन याद दिलाएंगे।",
     "Type an IPO name": "IPO का नाम लिखें",
     "Got none": "नहीं मिले",
     "Got fewer": "कम मिले",

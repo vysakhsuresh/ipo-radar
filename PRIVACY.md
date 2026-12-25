@@ -1,6 +1,6 @@
 # IPO Radar — Privacy Policy
 
-_Last updated: 15 November 2026_
+_Last updated: 25 December 2026_
 
 IPO Radar is an Android app (published by Layerbit) that shows information about Indian IPOs: dates, grey-market premium, subscription figures and a model's estimate of listing-day outcomes. This policy explains what the app does with information. The short version: **the app collects nothing about you.**
 
@@ -10,7 +10,7 @@ Nothing. IPO Radar has no accounts, no sign-in, no analytics, no advertising, no
 
 ## Network use
 
-The app's only network activity is downloading public data files over HTTPS from GitHub (`raw.githubusercontent.com`), the same files anyone can read in the project's public repository:
+The app's own background network activity is downloading public data files over HTTPS from GitHub (`raw.githubusercontent.com`), the same files anyone can read in the project's public repository:
 
 - `data/scored.json` — the current IPO list and scores
 - `model/params.json` — the model's parameters
@@ -21,19 +21,35 @@ These are plain downloads (HTTP GET). The app sends no identifiers, no settings 
 
 Unencrypted (HTTP) connections are blocked by the app's network security configuration.
 
+## Checking your allotment result
+
+When you tap "Check allotment", the app opens the result page of the IPO's registrar (for example KFintech, MUFG Intime or Bigshare) or of BSE/NSE inside the app, exactly as your browser would. That page is the registrar's own website and its own privacy policy applies. The app does not look up results itself, does not read the result off the page, never fills in or solves the picture code (captcha), and sends nothing about you to the developer.
+
+On that page the app may pick the IPO in the company list and, only if you asked it to remember your PAN, type your PAN into the PAN box. What you then submit goes from your phone straight to that registrar, as it would if you typed it yourself.
+
+## Your PAN
+
+Remembering your PAN is optional and off until you choose "Remember my PAN". If you do:
+
+- it is encrypted with a key kept in your phone's Android Keystore and stored in the app's private storage, in a file that is excluded from Android backup and device transfer;
+- it is only ever typed into the registrar or exchange result page you opened;
+- it is never sent to the developer or anyone else, and never appears on the "I got shares" picture you can share;
+- "Forget my PAN" (in the check header, on the Allotment screen, and in More) deletes it and its key at once. Uninstalling the app or clearing its storage deletes it too.
+
 ## What stays on your phone
 
 Everything you set or enter stays on the device, in the app's private storage:
 
 - your watchlist, alert switches, reminder time, refresh schedule and theme
 - planner inputs and other page settings
+- the IPOs you marked "I applied", the results you recorded and your recent allotment checks
 - a cached copy of the downloaded data files
 
 If you use Android's backup, your settings (not the cached data) may be included in your Google account backup or a device-to-device transfer, under Google's control and encryption. You can turn that off in Android settings. Uninstalling the app or clearing its storage deletes all of it.
 
 ## Notifications
 
-All notifications are optional, off until you turn them on, and generated on your phone from the cached data (for example "last bidding day" for an IPO you watch). There is no push-notification server; nothing is sent to anyone to produce them.
+All notifications are optional, off until you turn them on, and generated on your phone from the cached data (for example "last bidding day" for an IPO you watch, or "Allotment for <IPO> is out today" for an IPO you marked as applied). There is no push-notification server; nothing is sent to anyone to produce them.
 
 ## Sharing
 
