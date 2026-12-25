@@ -66,7 +66,7 @@
     text: 'M4 7V5h16v2M9 19h6M12 5v14', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', db: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
     wallet: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13h.01',
     plus: 'M12 5v14M5 12h14', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
-    up: 'M7 14l5-5 5 5', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    copy: 'M9 9h10v12H9zM5 15V3h10', up: 'M7 14l5-5 5 5', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   };
   function icon(name, cls) { return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: cls || null }, svgEl('path', { d: ICONS[name] || ICONS.info })); }
 
@@ -249,6 +249,7 @@
       return { ipo, eff, score, st: eff.status, edited: !!UI.edits[ipo.id] };
     });
     BYID = new Map(SCORED.map(r => [r.ipo.id, r]));
+    refreshExpectations();
   }
   const tierOf = (r) => (r.score && r.score.verdict ? r.score.verdict.tier : 'nodata');
   const isLive = (r) => r.st === 'open' || r.st === 'upcoming';
@@ -347,10 +348,10 @@
   function kpi(label, value, cls) { return el('div', { class: 'kpi' }, el('div', { class: 'l', text: label }), el('div', { class: 'v num ' + (cls || ''), text: value })); }
   function ipoCard(r) {
     const i = r.eff, s = r.score, st = r.st, tier = tierOf(r);
-    const card = el('button', { type: 'button', class: 'card tap ipo' + (st === 'listed' ? ' listed' : ''), 'data-id': i.id, onclick: () => openIpo(i.id) });
+    const card = el('div', { class: 'card tap ipo' + (st === 'listed' ? ' listed' : ''), 'data-id': i.id, onclick: () => openIpo(i.id) });
     const tags = el('div', { class: 'meta' }, el('span', { class: 'tag ' + (i.board === 'sme' ? 'sme' : 'main'), text: boardName(i.board) }), el('span', { class: 'tag' + (st === 'open' ? ' open' : ''), text: statusName(st) }), WATCH.has(i.id) ? el('span', { class: 'tag gold' }, '★ ' + t('Watching')) : null, r.edited ? el('span', { class: 'tag', text: t('your numbers') }) : null);
     const lg = st === 'listed' && i.listing && fin(i.listing.gain_pct) ? Number(i.listing.gain_pct) : null;
-    card.append(el('div', { class: 'top' }, el('div', { class: 'grow' }, el('div', { class: 'nm', text: i.name }), tags, st === 'listed' ? null : el('div', { class: 'vrow' }, verdictPill(tier))), st === 'listed' ? null : ringEl(s && s.p_up)));
+    card.append(el('div', { class: 'top' }, el('div', { class: 'grow' }, el('button', { type: 'button', class: 'nm nm-btn', onclick: (ev) => { ev.stopPropagation(); openIpo(i.id); } }, i.name), tags, st === 'listed' ? null : el('div', { class: 'vrow' }, verdictPill(tier))), st === 'listed' ? null : ringEl(s && s.p_up)));
     if (st !== 'listed') {
       card.append(el('div', { class: 'say', text: s && fin(s.p_up) ? t('{o} similar IPOs listed above their price.', { o: cap(oddsWords(s.p_up)) }) + ' ' + vline(tier) : vline(tier) }));
       const inv = minInvest(r), al = s && s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : null;
@@ -367,6 +368,7 @@
     }
     const due = dueInfo(r);
     card.append(el('div', { class: 'due' + (due.hot ? ' hot' : '') }, icon('clock'), due.t));
+    const acts = ipoActs(r); if (acts) card.append(acts);
     return card;
   }
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -379,11 +381,12 @@
     { k: 'proof', label: 'Track record', icon: 'shield' },
     { k: 'more', label: 'More', icon: 'menu' },
   ];
-  const SCREENS = ['home', 'ipos', 'ipo', 'plan', 'proof', 'more'];
+  const SCREENS = ['home', 'ipos', 'ipo', 'plan', 'proof', 'more', 'allot'];
+  const SUB = (tab) => tab === 'ipo' || tab === 'allot';   // pages without a tab of their own: back arrow in the top bar
   function renderTabbar() {
     const nav = $('#tabbar'); nav.replaceChildren();
     for (const tb of TABS) {
-      const cur = UI.tab === tb.k || (UI.tab === 'ipo' && tb.k === (UI.prevTab || 'ipos'));
+      const cur = UI.tab === tb.k || (UI.tab === 'ipo' && tb.k === (UI.prevTab === 'allot' ? UI.allotFrom || 'home' : UI.prevTab || 'ipos')) || (UI.tab === 'allot' && tb.k === (UI.allotFrom || 'home'));
       nav.append(el('button', { type: 'button', class: 'tab', 'aria-current': cur ? 'page' : null, onclick: () => go(tb.k) }, el('span', { class: 'ic' }, icon(tb.icon)), el('span', { class: 'lab', text: t(tb.label) })));
     }
   }
@@ -398,7 +401,8 @@
     if (!SCREENS.includes(tab) || tab === 'ipo') tab = 'home';
     if (UI.tab === 'ipo' && pushedDetail) { pushedDetail = false; try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ } }
     UI.scroll[UI.tab] = window.scrollY;
-    UI.tab = tab; store('tab', tab);
+    if (tab === 'allot' && UI.tab !== 'allot' && UI.tab !== 'ipo') UI.allotFrom = UI.tab;
+    UI.tab = tab; if (tab !== 'allot') store('tab', tab);
     if (!(opts && opts.noHash)) setHash(tab, false);
     show({ top: !(opts && opts.keepScroll) });
   }
@@ -410,6 +414,7 @@
     show({ top: true });
   }
   function leaveDetail() {
+    if (UI.tab === 'allot') { go(UI.allotFrom || 'home'); return; }
     const back = UI.prevTab || 'ipos';
     if (pushedDetail) { pushedDetail = false; try { history.back(); return; } catch (e) { /* fall through */ } }
     UI.tab = back; setHash(back, false); show({ restore: true });
@@ -423,7 +428,7 @@
   });
   function show(opts) {
     for (const s of SCREENS) { const n = document.getElementById('screen-' + s); if (n) n.hidden = s !== UI.tab; }
-    $('#topbar').classList.toggle('detail', UI.tab === 'ipo');
+    $('#topbar').classList.toggle('detail', SUB(UI.tab));
     renderTabbar();
     renderScreen(UI.tab);
     if (opts && opts.top) window.scrollTo(0, 0);
@@ -431,7 +436,7 @@
   }
   function renderScreen(tab) {
     try {
-      ({ home: renderHome, ipos: renderIpos, ipo: renderIpo, plan: renderPlan, proof: renderProof, more: renderMore })[tab]();
+      ({ home: renderHome, ipos: renderIpos, ipo: renderIpo, plan: renderPlan, proof: renderProof, more: renderMore, allot: renderAllot })[tab]();
     } catch (e) {
       console.error('render ' + tab, e);
       const n = document.getElementById('screen-' + tab);
@@ -461,7 +466,8 @@
   // Android back: a sheet closes first, then the IPO page, then back to Today; false lets the app exit.
   window.ipoRadarBack = function () {
     if (closeSheet()) return true;
-    if (UI.tab === 'ipo') { leaveDetail(); return true; }
+    if (CHK.open) { closeCheckbar(); return true; }
+    if (UI.tab === 'ipo' || UI.tab === 'allot') { leaveDetail(); return true; }
     if (UI.tab !== 'home') { go('home'); return true; }
     return false;
   };
@@ -538,10 +544,11 @@
     const out = [];
     for (const r of SCORED) {
       const i = r.eff, w = WATCH.has(i.id), tier = tierOf(r), good = tier === 'apply' || tier === 'lean';
+      if (journalFor(i.id) && r.st !== 'upcoming') continue;   // shown in "Your applications"
       if (r.st === 'open' && daysTo(i.close_date) === 0 && (w || good)) out.push([0, actionRow('clock', 'urgent', t('Last day to apply: {n}', { n: i.name }), vlabel(tier) + ' · ' + t('UPI approval needed by 5 pm'), () => openIpo(i.id))]);
       if (r.st === 'closed') {
         const tl = timeline(i);
-        if (tl[2].d === TODAY) out.push([1, actionRow('bell', 'gold', t('Allotment result today: {n}', { n: i.name }), i.registrar && i.registrar.name ? t('Check on the {r} website', { r: i.registrar.name }) : t('Tap to see how to check'), () => openIpo(i.id))]);
+        if (tl[2].d === TODAY) out.push([1, actionRow('bell', 'gold', t('Allotment result today: {n}', { n: i.name }), t('Tap to check if you got shares'), () => checkFor(i.id))]);
         if (tl[4].d === TODAY) out.push([2, actionRow('flag', '', t('{n} lists today', { n: i.name }), t('Trading starts at 10 am. Most people sell the same day.'), () => openIpo(i.id))]);
       }
       if (r.st === 'upcoming' && w && daysTo(i.open_date) !== null && daysTo(i.open_date) <= 1) out.push([3, actionRow('star', 'gold', t('{n} opens {d}', { n: i.name, d: relDay(i.open_date) }), vlabel(tier), () => openIpo(i.id))]);
@@ -592,7 +599,10 @@
     if (nextUp) lede.push(t('Next to open: {n}, {d}.', { n: nextUp.eff.name, d: relDay(nextUp.eff.open_date) }));
     host.append(el('div', { class: 'hello' }, el('div', { class: 'date', text: dow + ', ' + dshort(TODAY) }), el('h1', { text: head }), lede.length ? el('p', { class: 'lede', text: lede.join(' ') }) : null));
     const stat = (n, label, st) => el('button', { type: 'button', class: 'stat', onclick: () => { UI.status = st; go('ipos'); } }, el('div', { class: 'v num', text: String(n) }), el('div', { class: 'l', text: label }));
+    const ac = allotmentCard(), acHot = ac && JOURNAL.some(e => !fin(e.allotted) && allotOf(e) && allotOf(e) <= TODAY);
+    if (ac && acHot) host.append(ac);
     host.append(el('div', { class: 'stats' }, stat(open.length, t('Open now'), 'open'), stat(up.length, t('Opening soon'), 'upcoming'), stat(listingSoon.length, t('Listing this week'), 'closed')));
+    if (ac && !acHot) host.append(ac);
     const acts = attention();
     if (acts.length) host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', { text: t('Needs your attention') })), ...acts));
     const best = SCORED.filter(r => isLive(r) && tierOf(r) !== 'nodata').sort(rankLive).slice(0, 3);
@@ -688,8 +698,9 @@
     hero.append(el('div', { class: 'btn-row' },
       st !== 'listed' ? el('button', { type: 'button', class: 'btn star', 'aria-pressed': on ? 'true' : 'false', onclick: () => { toggleWatch(i.id); renderIpo(); } }, icon('star'), on ? t('Watching') : t('Watch')) : null,
       el('button', { type: 'button', class: 'btn', onclick: () => shareIpoCard(r) }, icon('share'), t('Share')),
-      el('button', { type: 'button', class: 'btn', onclick: () => journalSheet(i.id) }, icon('wallet'), journalFor(i.id) ? t('My application') : t('I applied'))));
+      (st === 'open' || st === 'closed' || inCheckWindow(r)) ? el('button', { type: 'button', class: 'btn', 'aria-pressed': journalFor(i.id) ? 'true' : 'false', onclick: () => (journalFor(i.id) ? journalSheet(i.id) : markApplied(i.id)) }, icon(journalFor(i.id) ? 'check' : 'wallet'), journalFor(i.id) ? t('I applied') + ' ✓' : t('I applied')) : null));
     host.append(hero);
+    if (inCheckWindow(r)) host.append(allotPanel(r));
     // cautions
     const cautions = [];
     if (D.params && D.params.status !== 'calibrated' && st !== 'listed' && s && fin(s.p_up)) cautions.push(note('info', t('The chance figures are first estimates: the model is still on its starting weights until it has enough past listings to check itself against.'), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => go('proof') }, t('Why?'))));
@@ -724,7 +735,7 @@
     if (tl.some(x => x.est && x.d)) tsec.append(el('p', { class: 'tiny muted', text: t('~ marks a date estimated from SEBI’s T+3 timetable; the company’s own dates replace it when announced.') }));
     colB.append(tsec);
     // allotment check
-    if (st === 'closed' || st === 'listed') colB.append(allotSection(i));
+    if (st === 'listed' && !inCheckWindow(r)) colB.append(allotSection(i));
     // money
     if (st !== 'listed' && inv && s && s.gain) colA.append(moneySection(r, inv));
     // demand
@@ -766,8 +777,9 @@
     sec.append(el('p', { class: 'small ink2', text: t('The allotment result is published by the registrar. Check with your PAN number. You can also see it in your broker app or bank statement.') }));
     const url = reg.status_url && /^https?:\/\//.test(reg.status_url) ? reg.status_url : null;
     const btns = el('div', { class: 'btn-row' });
-    if (url) btns.append(el('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener', onclick: (ev) => { if (has('openExternal')) { ev.preventDefault(); call('openExternal', url); } } }, icon('ext'), t('Check on {r}', { r: reg.name || t('registrar') })));
-    btns.append(el('a', { class: 'btn', href: 'https://www.bseindia.com/investors/appli_check.aspx', target: '_blank', rel: 'noopener', onclick: (ev) => { if (has('openExternal')) { ev.preventDefault(); call('openExternal', ev.currentTarget.href); } } }, icon('ext'), t('Check on BSE')));
+    const tg = checkTarget(i.id);
+    if (url && tg) btns.append(el('button', { type: 'button', class: 'btn primary', onclick: () => checkFor(i.id) }, icon('search'), t('Check on {r}', { r: (tg.reg && tg.reg.short) || reg.name || t('registrar') })));
+    if (tg) btns.append(el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[0]) }, t('Check on BSE')));
     sec.append(btns);
     if (!reg.name) sec.append(el('p', { class: 'tiny muted', text: t('Registrar not captured for this IPO; the exchange pages work for every issue.') }));
     return sec;
@@ -905,6 +917,7 @@
       el('div', { class: 'field' }, t('Your broker'), el('button', { type: 'button', class: 'btn', style: 'justify-content:space-between', onclick: () => pickSheet(t('Your broker'), Object.keys(BROKERS).map(k => [k, BROKERS[k].name === 'Custom' ? t('Custom charges') : BROKERS[k].name]), PLAN.broker, (v) => { PLAN.broker = v; COSTS = costsFor(v); savePlan(); computeAll(); renderPlan(); }) }, (BROKERS[PLAN.broker] || BROKERS.custom).name, icon('chev')))));
     inputs.append(costsEditor());
     host.append(inputs);
+    const mc = monthCard(); if (mc) host.append(mc);
     host.append(el('div', { id: 'plan-result', class: 'stack-lg' }));
     renderPlanResult();
     host.append(footer());
@@ -973,24 +986,31 @@
 
   // ------------------------------------------------------------- journal ---
   function journalFor(id) { return JOURNAL.find(e => e.id === id) || null; }
-  function saveJournal() { store('journal', JOURNAL); }
+  function saveJournal() { store('journal', JOURNAL); syncApplied(); }
   function entryProfit(e) {
     if (!(e.allotted > 0) || !e.price || !e.lot) return { profit: 0, known: e.allotted === 0, est: false };
     const r = BYID.get(e.id), lst = r && r.eff.listing;
     const sell = fin(e.sell) ? Number(e.sell) : (lst && fin(lst.close) ? Number(lst.close) : null);
     if (sell === null) return { profit: null, known: false, est: false };
-    const inv = e.price * e.lot * (e.minLots || 1);
-    return { profit: S.netProfitOnSale(inv, inv * sell / e.price, COSTS).net * e.allotted, known: true, est: !fin(e.sell) };
+    // the shares actually received when recorded; otherwise one minimum application per account that got shares
+    const per = e.lot * (e.minLots || 1), acc = Math.max(1, e.allotted), sh = fin(e.shares) && e.shares > 0 ? Number(e.shares) : per * acc;
+    const inv = e.price * sh / acc;
+    return { profit: S.netProfitOnSale(inv, inv * sell / e.price, COSTS).net * acc, known: true, est: !fin(e.sell) };
   }
   function journalSheet(id) {
     const r = BYID.get(id); if (!r) return;
-    const i = r.eff, cur = journalFor(id) || { id, name: i.name, board: i.board, price: i.issue_price || i.price_band_high, lot: i.lot_size, minLots: Number(i.min_lots) || (i.board === 'sme' ? 2 : 1), accounts: 1, allotted: null, sell: null, at: TODAY };
+    const i = r.eff, cur = journalFor(id) || newEntry(id);
     const draft = Object.assign({}, cur);
     const allotBox = el('div');
     const drawAllot = () => {
       allotBox.replaceChildren();
-      if (r.st === 'open' || r.st === 'upcoming') { allotBox.append(el('p', { class: 'small muted', text: t('Come back after the allotment result to record whether you got shares.') })); return; }
-      allotBox.append(el('div', { class: 'field' }, t('How many accounts got shares?'), stepper(fin(draft.allotted) ? draft.allotted : 0, 0, draft.accounts, v => { draft.allotted = v; }, t('Accounts that got shares'))));
+      const al = allotOf(draft);
+      if (r.st === 'open' || r.st === 'upcoming' || (al && al > TODAY && !fin(draft.allotted))) { allotBox.append(el('p', { class: 'small muted', text: al ? t('The result comes out {d}. Come back then to record whether you got shares.', { d: relDay(al) === dday(al) ? t('on {d}', { d: dday(al) }) : relDay(al) }) : t('Come back after the allotment result to record whether you got shares.') })); return; }
+      const per = (Number(draft.lot) || 0) * (Number(draft.minLots) || 1);
+      const shares = el('input', { type: 'number', inputmode: 'numeric', min: 0, step: 1, value: fin(draft.shares) ? String(draft.shares) : (fin(draft.allotted) && per ? String(draft.allotted * per) : ''), placeholder: per ? String(per) : '' });
+      shares.addEventListener('input', () => { draft.shares = shares.value === '' ? null : Math.max(0, Math.round(Number(shares.value) || 0)); });
+      allotBox.append(el('div', { class: 'field' }, t('How many accounts got shares?'), stepper(fin(draft.allotted) ? draft.allotted : 0, 0, draft.accounts, v => { draft.allotted = v; draft.result_at = draft.result_at || TODAY; if (per) { draft.shares = v * per; shares.value = String(draft.shares); } }, t('Accounts that got shares'))));
+      allotBox.append(el('label', { class: 'field' }, t('Shares you got in all'), shares, per ? el('span', { class: 'hint', text: t('One lot here is {n} shares.', { n: per }) }) : null));
       const sell = el('input', { type: 'number', inputmode: 'decimal', step: 'any', value: fin(draft.sell) ? String(draft.sell) : '', placeholder: i.listing && fin(i.listing.close) ? t('listing close ₹{c}', { c: i.listing.close }) : '₹' });
       sell.addEventListener('input', () => { draft.sell = sell.value === '' ? null : Number(sell.value); });
       allotBox.append(el('label', { class: 'field' }, t('Price you sold at (per share)'), sell, el('span', { class: 'hint', text: t('Leave empty to use the listing-day close.') })));
@@ -1001,8 +1021,8 @@
       el('div', { class: 'field' }, t('How many accounts did you apply from?'), stepper(draft.accounts, 1, 10, v => { draft.accounts = v; if (fin(draft.allotted) && draft.allotted > v) draft.allotted = v; drawAllot(); }, t('Accounts applied'))),
       allotBox,
       el('div', { class: 'btn-row' },
-        el('button', { type: 'button', class: 'btn primary', onclick: () => { JOURNAL = JOURNAL.filter(e => e.id !== id); if (!(r.st === 'open' || r.st === 'upcoming') && !fin(draft.allotted)) draft.allotted = 0; JOURNAL.unshift(draft); saveJournal(); closeSheet(); toast(t('Saved to My IPOs')); if (UI.tab === 'ipo') renderIpo(); else if (UI.tab === 'more') renderMore(); } }, t('Save')),
-        journalFor(id) ? el('button', { type: 'button', class: 'btn', onclick: () => { JOURNAL = JOURNAL.filter(e => e.id !== id); saveJournal(); closeSheet(); toast(t('Removed')); if (UI.tab === 'ipo') renderIpo(); else if (UI.tab === 'more') renderMore(); } }, icon('trash'), t('Remove')) : null),
+        el('button', { type: 'button', class: 'btn primary', onclick: () => { JOURNAL = JOURNAL.filter(e => e.id !== id); JOURNAL.unshift(draft); saveJournal(); closeSheet(); toast(t('Saved to My IPOs')); rerender(); } }, t('Save')),
+        journalFor(id) ? el('button', { type: 'button', class: 'btn', onclick: () => { JOURNAL = JOURNAL.filter(e => e.id !== id); saveJournal(); closeSheet(); toast(t('Removed')); rerender(); } }, icon('trash'), t('I did not apply')) : null),
     ];
     openSheet(i.name, body);
   }
@@ -1026,6 +1046,499 @@
     if (est) sec.append(el('p', { class: 'tiny muted', text: t('* Where you did not enter a sale price, the listing-day close is used.') }));
     return sec;
   }
+
+  // ----------------------------------------------------------- allotment ---
+  // Every registrar we know: its public allotment-status page and how its form is
+  // laid out, so the in-app check can choose "PAN", pick the IPO in the company
+  // list and type the PAN for the person. Never the captcha: a person types that.
+  // `re` / `name` / `url` mirror REGISTRARS in fetch/normalize.py (same order);
+  // model/tests/test_parity.py checks they agree. When a registrar changes its
+  // page, fix the selectors here: panPick = control that switches the search to
+  // PAN, pan = the PAN box, ipo = the company <select>, ipoCustom = a drawn
+  // (non-<select>) company list the person picks from themselves.
+  const REGISTRARS = [
+    { key: 'kfin', re: 'kfin|karvy', name: 'KFin Technologies', short: 'KFintech', url: 'https://ipostatus.kfintech.com/',
+      form: { panPick: ['input[type=radio][value="PAN"]'], pan: ['#outlined-start-adornment'], ipo: [], ipoCustom: ['[role=combobox]', '.MuiSelect-select'] } },
+    { key: 'mufg', re: 'link\\s*intime|mufg|in\\.mpms', name: 'MUFG Intime India (Link Intime)', short: 'MUFG Intime', url: 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html',
+      form: { panPick: ['input[type=radio][value="PAN"]'], pan: ['#txtStat'], ipo: ['#ddlCompany'] } },
+    { key: 'bigshare', re: 'bigshare', name: 'Bigshare Services', short: 'Bigshare', url: 'https://ipo.bigshareonline.com/IPO_Status.html',
+      form: { panPick: ['#SelectionType'], pan: ['#txtpan'], ipo: ['#ddlCompany'] } },
+    { key: 'skyline', re: 'skyline', name: 'Skyline Financial Services', short: 'Skyline', url: 'https://www.skylinerta.com/ipo.php',
+      form: { pan: ['#pan', 'input[name=pan]'], ipo: ['#company'] } },
+    { key: 'cameo', re: 'cameo', name: 'Cameo Corporate Services', short: 'Cameo', url: 'https://ipo.cameoindia.com/',
+      form: { pan: [], ipo: [] } },
+    { key: 'maashitla', re: 'maashitla', name: 'Maashitla Securities', short: 'Maashitla', url: 'https://maashitla.com/allotment-status/public-issues',
+      form: { panPick: ['input[name=search_type][value=pan]'], pan: ['#identifier'], ipo: ['#company'] } },
+    { key: 'purva', re: 'purva', name: 'Purva Sharegistry', short: 'Purva', url: 'https://www.purvashare.com/investor-service/ipo-query',
+      form: { pan: ['input[name=panNumber]'], ipo: ['#company_id'] } },
+    { key: 'integrated', re: 'integrated registry', name: 'Integrated Registry Management Services', short: 'Integrated Registry', url: 'https://www.integratedregistry.in/RegistrarsToSTA.aspx',
+      form: { pan: [], ipo: [] } },
+    { key: 'kosmic', re: 'kosmic', name: 'Kosmic RTA', short: 'Kosmic', url: null, form: {} },
+    { key: 'beetal', re: 'beetal', name: 'Beetal Financial & Computer Services', short: 'Beetal', url: null, form: {} },
+    { key: 'mas', re: '\\bmas serv', name: 'MAS Services', short: 'MAS Services', url: 'https://www.masserv.com/opt.asp',
+      form: { pan: [], ipo: [] } },
+  ];
+  // Every IPO listed on an exchange can also be checked on the exchange's own page.
+  const EXCHANGES = [
+    { key: 'bse', name: 'BSE (Bombay Stock Exchange)', short: 'BSE', url: 'https://www.bseindia.com/investors/appli_check.aspx', exchange: true,
+      form: { panPick: ['input[type=radio][value*=Equity i]'], pan: ['input[id*=txtpan i]', 'input[name*=txtpan i]'], ipo: ['select[id*=ssue i]', 'select[name*=ssue i]'] } },
+    { key: 'nse', name: 'NSE (National Stock Exchange)', short: 'NSE', url: 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids', exchange: true,
+      form: { pan: ['input[id*=pan i]', 'input[name*=pan i]'], ipo: ['select[id*=ymbol i]', 'select[id*=ssue i]'] } },
+  ];
+  function regOf(reg) {
+    const name = reg && typeof reg === 'object' ? reg.name : reg;
+    if (!name) return null;
+    const hit = REGISTRARS.find(x => new RegExp(x.re, 'i').test(String(name)));
+    if (hit) return hit.url ? hit : null;
+    const url = reg && reg.status_url && /^https?:\/\//.test(reg.status_url) ? reg.status_url : null;
+    return url ? { key: 'other', name: String(name), short: String(name).replace(/\s+(private|pvt\.?|ltd\.?|limited)\b.*$/i, ''), url, form: {} } : null;
+  }
+  const regKnownName = (reg) => { const name = reg && typeof reg === 'object' ? reg.name : reg; if (!name) return null; const hit = REGISTRARS.find(x => new RegExp(x.re, 'i').test(String(name))); return hit ? hit.short : String(name); };
+
+  /* Runs INSIDE the registrar's page (the app injects it after every load), so it
+     must stay self-contained. It returns what it managed, as JSON:
+     pan: filled | nofield | nopan; ipo: selected | already | nomatch | empty | nolist | custom. */
+  function regFill(cfg, pan, ipo) {
+    const q = (sels) => { for (const s of sels || []) { try { const n = document.querySelector(s); if (n) return n; } catch (e) { /* bad selector */ } } return null; };
+    const vis = (n) => !!(n && (n.offsetWidth || n.offsetHeight || n.getClientRects().length));
+    const setVal = (n, v) => {
+      const proto = n.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      const d = Object.getOwnPropertyDescriptor(proto, 'value'); if (d && d.set) d.set.call(n, v); else n.value = v;
+      n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const labelOf = (n) => ((n.labels && n.labels[0] && n.labels[0].innerText) || '') + ' ' + (n.getAttribute('aria-label') || '');
+    const out = { pan: pan ? 'nofield' : 'nopan', ipo: ipo ? 'nolist' : 'none', options: 0 };
+    // 1. search by PAN rather than application number or demat id
+    let pick = q(cfg.panPick);
+    if (!pick) pick = [...document.querySelectorAll('input[type=radio]')].find(n => /^\s*pan\b/i.test(n.value) || /^\s*pan\b/i.test(labelOf(n).trim()));
+    if (pick && pan) {
+      if (pick.tagName === 'SELECT') { const o = [...pick.options].find(x => /\bpan\b/i.test(x.text)); if (o && pick.value !== o.value) setVal(pick, o.value); }
+      else if (!pick.checked) pick.click();
+    }
+    // 2. the IPO in the company list, only when exactly one entry matches well
+    let sel = q(cfg.ipo);
+    if (!sel) sel = [...document.querySelectorAll('select')].find(s => s.options.length > 1 && /compan|issue|ipo|scrip/i.test(s.id + ' ' + s.name + ' ' + (s.options[0] ? s.options[0].text : '')));
+    if (ipo && sel && sel.tagName === 'SELECT') {
+      const norm = (s) => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(limited|ltd|private|pvt|the|ipo|sme|india|co|company|and)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const want = norm(ipo).split(' ').filter(w => w.length > 1);
+      let best = null, bs = 0, second = 0;
+      for (const o of sel.options) {
+        if (!o.value || /^-*\s*(select|choose)/i.test(o.text.trim())) continue;
+        out.options++;
+        const got = norm(o.text).split(' ').filter(w => w.length > 1);
+        if (!got.length || !want.length) continue;
+        const common = want.filter(w => got.includes(w)).length;
+        const sc = common / Math.max(want.length, got.length);
+        if (sc > bs) { second = bs; bs = sc; best = o; } else if (sc > second) second = sc;
+      }
+      if (best && bs >= 0.6 && bs - second >= 0.2) {
+        out.ipoText = best.text.trim();
+        if (sel.value === best.value) out.ipo = 'already'; else { setVal(sel, best.value); out.ipo = 'selected'; }
+      } else out.ipo = out.options ? 'nomatch' : 'empty';
+    } else if (ipo && q(cfg.ipoCustom)) out.ipo = 'custom';
+    // 3. the PAN itself
+    if (pan) {
+      let f = q(cfg.pan);
+      if (!f || !vis(f)) f = [...document.querySelectorAll('input')].find(n => vis(n) && /^(text|search|)$/i.test(n.type || '') && /\bpan\b|pan_?no|pannumber|txtpan/i.test(n.id + ' ' + n.name + ' ' + n.placeholder + ' ' + labelOf(n)) && !/captcha|code/i.test(n.id + ' ' + n.name + ' ' + n.placeholder));
+      if (f && vis(f)) { if (String(f.value).toUpperCase() !== pan) setVal(f, pan); out.pan = 'filled'; }
+    }
+    out.captcha = !!document.querySelector('[id*=aptcha i],[name*=aptcha i],img[src*=aptcha i],[class*=aptcha i]');
+    return JSON.stringify(out);
+  }
+  function fillSource(reg) { return 'function(pan,ipo){return (' + regFill.toString() + ')(' + JSON.stringify((reg && reg.form) || {}) + ',pan,ipo);}'; }
+
+  // ---- what the person applied for (the My IPOs journal) and its results ----
+  let CHECKS = load('checks', []); if (!Array.isArray(CHECKS)) CHECKS = [];
+  const lotShares = (e) => (Number(e.lot) || 0) * (Number(e.minLots) || 1);
+  function allotOf(e) { const r = BYID.get(e.id); if (r) { const d = timeline(r.eff)[2].d; if (d) return d; } return isIso(e.allot) ? e.allot : null; }
+  function resultOf(e) {
+    if (!fin(e.allotted)) return null;
+    if (e.allotted <= 0) return 'none';
+    const full = (Number(e.accounts) || 1) * lotShares(e);
+    if (e.allotted < (Number(e.accounts) || 1) || (fin(e.shares) && full && e.shares < full)) return 'some';
+    return 'all';
+  }
+  const RESULT_TEXT = { all: 'Got shares', some: 'Got some shares', none: 'No shares this time' };
+  function newEntry(id) {
+    const r = BYID.get(id); if (!r) return null; const i = r.eff;
+    return { id, name: i.name, board: i.board, price: i.issue_price || i.price_band_high, lot: i.lot_size, minLots: Number(i.min_lots) || (i.board === 'sme' ? 2 : 1), accounts: 1, allotted: null, sell: null, at: TODAY, allot: timeline(i)[2].d, reg: i.registrar && i.registrar.name ? { name: i.registrar.name, status_url: i.registrar.status_url || null } : null };
+  }
+  // The odds and the worth when allotted, kept on the entry while the IPO is in the data,
+  // so the Planner can set "expected" against "what happened" even after it drops out.
+  function refreshExpectations() {
+    let changed = false;
+    for (const e of JOURNAL) {
+      const r = BYID.get(e.id); if (!r || !r.score || fin(e.allotted)) continue;
+      const s = r.score, inv = (s.ev && s.ev.invested_if_allotted) || minInvest(r);
+      const p = s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : estOdds(r);
+      const ev = s.ev && fin(s.ev.ev_if_allotted) ? s.ev.ev_if_allotted : (s.gain && inv ? netAt(inv, s.gain.mean).net : null);
+      const al = timeline(r.eff)[2].d;
+      const nx = { p: fin(p) ? Math.round(p * 1e4) / 1e4 : null, ev: fin(ev) ? Math.round(ev) : null };
+      if (!e.exp || e.exp.p !== nx.p || e.exp.ev !== nx.ev || e.allot !== al) { e.exp = nx; if (al) e.allot = al; changed = true; }
+    }
+    if (changed) store('journal', JOURNAL);
+  }
+  function syncApplied() {
+    const pend = JOURNAL.filter(e => !fin(e.allotted)).map(e => ({ id: e.id, name: e.name, allot: allotOf(e) }));
+    call('setApplied', JSON.stringify(pend));
+  }
+  function markApplied(id) {
+    const e = newEntry(id); if (!e) return;
+    JOURNAL = JOURNAL.filter(x => x.id !== id); JOURNAL.unshift(e); saveJournal();
+    // the first "I applied" turns on the result-day reminder (once; turning it off later sticks)
+    let msg = t('Marked as applied. Tap it again to change the number of accounts.');
+    if (N && !load('allot_alert_auto', false)) {
+      store('allot_alert_auto', true);
+      if (!ALERTS.allotment) { ALERTS.allotment = true; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); }
+    }
+    if (N && ALERTS.allotment && e.allot) msg = t('Marked. We will remind you on result day, {d}.', { d: dday(e.allot) });
+    toast(msg);
+    rerender();
+  }
+  function inCheckWindow(r) {
+    const i = r.eff;
+    if (r.st === 'closed') return true;
+    if (r.st === 'open') return daysTo(i.close_date) === 0;
+    if (r.st === 'listed') { const d = daysTo(i.listing_date); return d !== null && d >= -7; }
+    return false;
+  }
+  function checkTarget(id) {
+    const r = BYID.get(id), e = journalFor(id);
+    if (!r && !e) return null;
+    const i = r ? r.eff : null, rawReg = i ? i.registrar : (e && e.reg);
+    return { id, name: i ? i.name : e.name, reg: regOf(rawReg), regName: regKnownName(rawReg), allot: e ? allotOf(e) : (i ? timeline(i)[2].d : null) };
+  }
+
+  // ---- the check itself: in the app, the registrar's page under our header ----
+  const CHK = { open: false, target: null, reg: null, state: 'idle', progress: 0, fill: null, panForm: false, online: true, canBack: false, lastH: 0 };
+  function logCheck(target, reg) {
+    CHECKS = [{ id: target.id || null, name: target.name || reg.short, reg: reg.short, at: Date.now() }, ...CHECKS.filter(c => !(c.id && c.id === target.id && c.reg === reg.short))].slice(0, 30);
+    store('checks', CHECKS);
+  }
+  function openCheck(target, regOverride) {
+    if (!target) return;
+    const reg = regOverride || target.reg || EXCHANGES[0];
+    logCheck(target, reg);
+    closeSheet();
+    if (!has('openCheck')) { webCheckSheet(target, reg); return; }
+    Object.assign(CHK, { open: true, target, reg, state: 'loading', progress: 0, fill: null, online: !(STATUS && STATUS.online === false), canBack: false });
+    CHK.panForm = !(STATUS && STATUS.pan_saved) && !load('pan_offer_done', false) ? 'offer' : false;
+    const bar = $('#checkbar'); bar.hidden = false; document.body.style.overflow = 'hidden';
+    renderCheckbar();
+    const h = Math.ceil(bar.getBoundingClientRect().height); CHK.lastH = h;
+    call('openCheck', JSON.stringify({ url: reg.url, ipo: target.id ? target.name : '', fill: fillSource(reg), header: h }));
+    setTimeout(() => { const c = $('#cb-close'); if (c) c.focus({ preventScroll: true }); }, 50);
+  }
+  function checkFor(id) { const tg = checkTarget(id); if (tg) openCheck(tg); }
+  function closeCheckbar() { if (!CHK.open) return; call('closeCheck'); }
+  function onCheckClosed() {
+    if (!CHK.open) return;
+    const target = CHK.target; CHK.open = false;
+    const bar = $('#checkbar'); bar.hidden = true; bar.replaceChildren(); document.body.style.overflow = '';
+    rerender();
+    // straight after looking: one tap records what the registrar said
+    if (target && target.id && BYID.has(target.id)) { const e = journalFor(target.id); if (!e || !fin(e.allotted)) { const al = e ? allotOf(e) : target.allot; if (!al || al <= TODAY) outcomeSheet(target.id); } }
+  }
+  window.ipoRadarCheck = function (ev) {
+    if (!ev || typeof ev !== 'object') return;
+    if (ev.state === 'closed') { onCheckClosed(); return; }
+    if (!CHK.open) return;
+    if (typeof ev.online === 'boolean') CHK.online = ev.online;
+    if (typeof ev.can_back === 'boolean') CHK.canBack = ev.can_back;
+    if (ev.state === 'filled') CHK.fill = ev.fill || null;
+    else if (ev.state === 'loading') { if (CHK.state !== 'loading') CHK.fill = null; CHK.state = 'loading'; if (fin(ev.progress)) CHK.progress = ev.progress; }
+    else CHK.state = ev.state;
+    renderCheckbar();
+  };
+  window.ipoRadarOpenCheck = function (id) {
+    closeSheet();
+    if (id === '*') { go('allot'); return; }
+    if (BYID.has(id) || journalFor(id)) checkFor(id); else go('allot');
+  };
+  function copyName(name) {
+    if (has('copyText')) { call('copyText', name); toast(t('Copied “{n}”', { n: name })); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name).then(() => toast(t('Copied “{n}”', { n: name }))).catch(() => toast(t('Could not copy')));
+  }
+  function stepLine(ok, text, cls) { return el('div', { class: 'cb-step' + (ok ? ' ok' : '') + (cls ? ' ' + cls : '') }, el('span', { class: 'cb-dot' }, ok ? icon('check') : null), el('span', null, text)); }
+  function checkStatus() {
+    const reg = CHK.reg, tg = CHK.target, f = CHK.fill, out = el('div', { class: 'cb-status', role: 'status', 'aria-live': 'polite' });
+    const retry = el('button', { type: 'button', class: 'linkish', onclick: () => { CHK.state = 'loading'; CHK.progress = 0; renderCheckbar(); call('checkReload'); } }, t('Try again'));
+    const browser = el('button', { type: 'button', class: 'linkish', onclick: () => call('checkOpenBrowser') }, t('open it in your browser'));
+    if (CHK.state === 'error') {
+      out.classList.add('bad');
+      if (!CHK.online) out.append(el('p', null, t('You are offline. Connect to the internet, then'), ' ', retry, '.'));
+      else out.append(el('p', null, t('{r}’s page did not open. It is often busy on result day.', { r: reg.short }), ' ', retry, ' ', t('or'), ' ', browser, '.'));
+      return out;
+    }
+    if (CHK.state === 'loading' && !f) { out.append(el('p', { class: 'row', style: 'gap:8px' }, el('span', { class: 'spin sm' }), t('Opening {r}’s page… {p}%', { r: reg.short, p: CHK.progress || 0 }))); return out; }
+    if (CHK.state === 'slow' && !f) { out.append(el('p', null, t('{r}’s page is slow right now. Wait a little, or', { r: reg.short }), ' ', browser, '.')); return out; }
+    const steps = el('div', { class: 'cb-steps' });
+    if (tg && tg.id) {
+      const ipo = f ? f.ipo : null;
+      if (ipo === 'selected' || ipo === 'already') steps.append(stepLine(true, t('IPO picked')));
+      else if (ipo === 'nomatch' || ipo === 'empty') {
+        const later = tg.allot && tg.allot >= TODAY;
+        steps.append(stepLine(false, later ? t('Not in their list yet. It usually appears by the evening of {d}.', { d: relDay(tg.allot) }) : t('Not in their list. Make sure this is the right website, or try BSE.'), 'warn'));
+      } else steps.append(stepLine(false, t('Pick {n} from their list', { n: tg.name })));
+    }
+    const pan = f ? f.pan : null;
+    if (pan === 'filled') steps.append(stepLine(true, t('PAN filled')));
+    else if (STATUS && STATUS.pan_saved) steps.append(stepLine(false, t('Choose PAN, then type it')));
+    else steps.append(stepLine(false, t('Choose PAN and type yours')));
+    steps.append(stepLine(false, t('Type the code in the picture, then Submit'), 'now'));
+    out.append(steps);
+    return out;
+  }
+  function panPanel() {
+    const box = el('div', { class: 'cb-pan' });
+    if (STATUS && STATUS.pan_saved) {
+      box.append(el('p', { class: 'small' }, t('Your PAN ({h}) is saved on this phone, encrypted, and typed in for you. It is never sent to us.', { h: STATUS.pan_hint || '••••' })),
+        el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn sm', onclick: () => { call('forgetPan'); STATUS = Object.assign({}, STATUS || {}, { pan_saved: false, pan_hint: null }); CHK.panForm = false; toast(t('Your PAN is forgotten')); renderCheckbar(); } }, icon('trash'), t('Forget my PAN')),
+          el('button', { type: 'button', class: 'btn sm ghost', onclick: () => { CHK.panForm = false; renderCheckbar(); } }, t('Done'))));
+      return box;
+    }
+    if (CHK.panForm === 'offer') {
+      box.append(el('p', { class: 'small' }, el('b', null, t('Save a step next time?')), ' ', t('IPO Radar can type your'), ' ', termBtn('pan', 'PAN'), ' ', t('into this page for you.')),
+        el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn sm primary', onclick: () => { CHK.panForm = 'form'; renderCheckbar(); setTimeout(() => { const n = $('#cb-pan'); if (n) n.focus(); }, 30); } }, t('Yes, remember my PAN')),
+          el('button', { type: 'button', class: 'btn sm ghost', onclick: () => { store('pan_offer_done', true); CHK.panForm = false; renderCheckbar(); } }, t('Not now'))));
+      return box;
+    }
+    const inp = el('input', { id: 'cb-pan', type: 'text', maxlength: '10', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCDE1234F', 'aria-describedby': 'cb-pan-help' });
+    const err = el('p', { class: 'tiny bad', hidden: true });
+    const save = () => {
+      const v = inp.value.toUpperCase().replace(/\s+/g, '');
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v)) { err.hidden = false; err.textContent = t('A PAN has 5 letters, 4 numbers and 1 letter, like ABCDE1234F.'); inp.focus(); return; }
+      const ok = call('savePan', v) === true; inp.value = '';
+      if (!ok) { err.hidden = false; err.textContent = t('Could not save it on this phone.'); return; }
+      store('pan_offer_done', true); STATUS = Object.assign({}, STATUS || {}, { pan_saved: true, pan_hint: '••••' + v.slice(-4) }); CHK.panForm = false;
+      toast(t('Saved. Your PAN will be filled in for you.')); renderCheckbar();
+    };
+    inp.addEventListener('input', () => { const p = inp.selectionStart; inp.value = inp.value.toUpperCase(); try { inp.setSelectionRange(p, p); } catch (e) { /* ignore */ } err.hidden = true; });
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') save(); });
+    box.append(el('label', { class: 'field', for: 'cb-pan' }, el('span', null, t('Your'), ' ', termBtn('pan', 'PAN'), ' ', el('span', { class: 'hint', text: t('(on your PAN card)') }))), inp, err,
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn sm primary', onclick: save }, icon('lock'), t('Remember my PAN on this phone')), el('button', { type: 'button', class: 'btn sm ghost', onclick: () => { store('pan_offer_done', true); CHK.panForm = false; renderCheckbar(); } }, t('Not now'))),
+      el('p', { class: 'tiny muted', id: 'cb-pan-help', text: t('Kept encrypted on this phone only. Never sent to us. Forget it any time.') }));
+    return box;
+  }
+  function renderCheckbar() {
+    const bar = $('#checkbar'); if (!CHK.open) return;
+    const reg = CHK.reg, tg = CHK.target, keepFocus = document.activeElement && document.activeElement.id;
+    const head = el('div', { class: 'cb-top' },
+      el('div', { class: 'grow' },
+        el('div', { class: 'cb-k' }, tg && tg.id ? t('Did you get shares?') : t('Allotment results'), ' · ', reg.exchange ? reg.short : termBtn('registrar', reg.short)),
+        el('h2', { id: 'cb-title', text: tg && tg.id ? tg.name : reg.name })),
+      el('button', { type: 'button', class: 'icon-btn', id: 'cb-close', 'aria-label': t('Close'), onclick: closeCheckbar }, icon('x')));
+    const chips = el('div', { class: 'chips cb-chips', role: 'group', 'aria-label': t('Shortcuts') });
+    if (tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => copyName(tg.name) }, icon('copy'), t('Copy IPO name')));
+    const panSaved = !!(STATUS && STATUS.pan_saved);
+    chips.append(el('button', { type: 'button', class: 'chip-btn sm', 'aria-expanded': CHK.panForm ? 'true' : 'false', onclick: () => { CHK.panForm = CHK.panForm ? false : (panSaved ? 'manage' : 'form'); renderCheckbar(); } }, icon(panSaved ? 'lock' : 'plus'), panSaved ? t('PAN {h}', { h: STATUS.pan_hint || '' }) : t('Fill my PAN for me')));
+    if (CHK.canBack) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => window.ipoRadarBack && window.ipoRadarBack() }, t('Start again')));
+    if (!reg.exchange && tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => { const tg2 = CHK.target; call('closeCheck'); setTimeout(() => openCheck(tg2, EXCHANGES[0]), 60); } }, t('Try BSE instead')));
+    chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => call('checkOpenBrowser') }, icon('ext'), t('Open in browser')));
+    bar.replaceChildren(el('div', { class: 'cb-in' }, head, CHK.panForm ? panPanel() : null, checkStatus(), chips));
+    if (keepFocus) { const n = document.getElementById(keepFocus); if (n) n.focus({ preventScroll: true }); }
+    const h = Math.ceil(bar.getBoundingClientRect().height);
+    if (h && Math.abs(h - CHK.lastH) > 1) { CHK.lastH = h; call('setCheckHeader', h); }
+  }
+
+  // ---- outside the app (a browser): the steps, the link and the result buttons ----
+  function webCheckSheet(target, reg) {
+    const body = [];
+    body.push(el('p', null, reg.exchange ? t('We do not know which firm handles this IPO’s shares, so this uses the BSE page, which works for most IPOs.') : el('span', null, termBtn('registrar', reg.short), ' ', t('runs this IPO’s share lottery and publishes the result on its website.'))));
+    const steps = el('ol', { class: 'steps' },
+      el('li', null, t('Open the page below.')),
+      target.id ? el('li', null, t('Pick {n} in the company list.', { n: target.name }), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => copyName(target.name) }, t('Copy name'))) : el('li', null, t('Pick your IPO in the company list.')),
+      el('li', null, t('Choose'), ' ', termBtn('pan', 'PAN'), ' ', t('and type yours.')),
+      el('li', null, t('Type the'), ' ', termBtn('captcha', t('code in the picture')), ', ', t('then Submit.')));
+    body.push(steps);
+    body.push(el('div', { class: 'btn-row' }, el('a', { class: 'btn primary', href: reg.url, target: '_blank', rel: 'noopener' }, icon('ext'), t('Open {r}’s page', { r: reg.short })),
+      !reg.exchange ? el('a', { class: 'btn', href: EXCHANGES[0].url, target: '_blank', rel: 'noopener' }, t('Or BSE’s page')) : null));
+    if (target.id && BYID.has(target.id)) body.push(el('div', { class: 'divider' }), el('p', { class: 'small', text: t('Back from their page? Tell us what it said:') }), outcomeButtons(target.id, true));
+    openSheet(target.id ? target.name : reg.name, body);
+  }
+
+  // ---- recording the result: one tap ----
+  function outcomeButtons(id, inSheet) {
+    const e = journalFor(id), acc = e ? Number(e.accounts) || 1 : 1;
+    const b = (kind, label, cls) => el('button', { type: 'button', class: 'btn sm ' + (cls || ''), onclick: () => recordOutcome(id, kind, inSheet) }, label);
+    return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', acc > 1 ? t('Some accounts') : t('Some'), ''), b('none', t('No shares'), ''));
+  }
+  function outcomeSheet(id) {
+    const r = BYID.get(id); if (!r) return;
+    openSheet(t('What did the result say?'), [el('p', { class: 'small', text: r.eff.name }), outcomeButtons(id, true), el('button', { type: 'button', class: 'linkish', style: 'justify-self:start', onclick: () => { closeSheet(); toast(t('No problem. We will keep it under “waiting”.')); } }, t('It is not out yet'))]);
+  }
+  function recordOutcome(id, kind, inSheet) {
+    let e = journalFor(id);
+    if (!e) { e = newEntry(id); if (!e) return; JOURNAL.unshift(e); }
+    const acc = Number(e.accounts) || 1;
+    if (inSheet) closeSheet();
+    if (kind === 'some') { if (!fin(e.allotted)) { e.allotted = Math.max(1, acc - 1); e.shares = e.allotted * lotShares(e); } e.result_at = TODAY; saveJournal(); journalSheet(id); return; }
+    e.allotted = kind === 'all' ? acc : 0; e.shares = kind === 'all' ? acc * lotShares(e) : 0; e.result_at = TODAY;
+    saveJournal();
+    if (kind === 'all') celebrate(e); else toast(t('Recorded. Your blocked money is released within a day or two.'));
+    rerender();
+  }
+  function celebrate(e) {
+    openSheet(t('Congratulations!'), [
+      el('p', null, t('You got shares in {n}.', { n: e.name }), ' ', t('They reach your'), ' ', termBtn('demat', t('demat account')), ' ', t('before listing day; most people sell them on that day.')),
+      el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn primary', onclick: () => shareAllottedCard(e) }, icon('share'), t('Share the good news')), el('button', { type: 'button', class: 'btn', onclick: closeSheet }, t('Done'))),
+      el('p', { class: 'tiny muted', text: t('The picture shows the IPO and your odds, never your PAN or application number.') })]);
+  }
+
+  // ---- Today: what you applied for, by result day ----
+  function allotmentCard() {
+    const rows = JOURNAL.map(e => ({ e, r: BYID.get(e.id), al: allotOf(e), res: resultOf(e) }));
+    const today = [], later = new Map(), waiting = [], recent = [];
+    for (const x of rows) {
+      if (x.res) { if (x.e.result_at && daysTo(x.e.result_at) !== null && daysTo(x.e.result_at) >= -7) recent.push(x); continue; }
+      if (!x.al) continue;
+      if (x.al === TODAY) today.push(x);
+      else if (x.al > TODAY) { if (!later.has(x.al)) later.set(x.al, []); later.get(x.al).push(x); }
+      else if (daysTo(x.al) >= -21) waiting.push(x);
+    }
+    if (!today.length && !later.size && !waiting.length && !recent.length) return null;
+    const card = el('div', { class: 'card stack allot-card' });
+    card.append(el('div', { class: 'sec-h' }, el('h2', null, t('Your applications')), el('button', { type: 'button', class: 'link', onclick: () => go('allot') }, t('All results'))));
+    const accTxt = (e) => (Number(e.accounts) || 1) > 1 ? t('{a} accounts', { a: e.accounts }) : t('1 account');
+    const regTxt = (x) => { const tg = checkTarget(x.e.id); return tg && tg.reg ? tg.reg.short : t('BSE page'); };
+    const row = (x, actions) => el('div', { class: 'al-row' },
+      el('div', { class: 'al-main' }, el('button', { type: 'button', class: 'al-name', onclick: () => (x.r ? openIpo(x.e.id) : journalSheet(x.e.id)) }, x.e.name), el('div', { class: 'al-sub', text: accTxt(x.e) + ' · ' + regTxt(x) })),
+      actions ? el('div', { class: 'al-acts' }, ...actions) : null);
+    const group = (title, cls, xs, mk) => { if (!xs.length) return; card.append(el('h3', { class: 'al-h ' + (cls || ''), text: title })); for (const x of xs) card.append(mk(x)); };
+    const checkBtn = (x, primary) => el('button', { type: 'button', class: 'btn sm ' + (primary ? 'primary' : 'soft'), onclick: () => checkFor(x.e.id) }, t('Check result'));
+    const said = (x) => x.r ? el('div', { class: 'al-said' }, el('span', { class: 'tiny muted', text: t('It said:') }), outcomeButtons(x.e.id, false)) : null;
+    group(t('Result today'), 'hot', today, x => el('div', null, row(x, [checkBtn(x, true)]), said(x)));
+    group(t('Result is out: tell us what it said'), '', waiting, x => el('div', null, row(x, [checkBtn(x, false)]), said(x)));
+    for (const d of [...later.keys()].sort()) group(t('Result on {d}', { d: relDay(d) === dday(d) ? dday(d) : relDay(d) + ', ' + dshort(d) }), '', later.get(d), x => row(x, null));
+    group(t('Recently'), '', recent, x => row(x, [el('span', { class: 'tag ' + (x.res === 'none' ? '' : 'open-ok'), text: t(RESULT_TEXT[x.res]) }), x.res !== 'none' ? el('button', { type: 'button', class: 'icon-btn sm', 'aria-label': t('Share the good news'), onclick: () => shareAllottedCard(x.e) }, icon('share')) : null]));
+    if (later.size && !today.length && !waiting.length) card.append(el('p', { class: 'tiny muted', text: N && ALERTS.allotment ? t('We will remind you on result day, at your reminder time.') : t('Come back on result day; the check opens from here.') }));
+    return card;
+  }
+
+  // ---- the Allotment screen: any IPO, every registrar, your history ----
+  let ALQ = '';
+  function renderAllot() {
+    const host = $('#screen-allot'); host.replaceChildren();
+    host.append(el('div', { class: 'hello' }, el('h1', { text: t('Check allotment') }), el('p', { class: 'lede' }, t('After bidding closes, each IPO’s'), ' ', termBtn('registrar', t('registrar')), ' ', t('publishes who got shares. Find the right page here, for any IPO.'))));
+    const inp = el('input', { type: 'search', placeholder: t('Type an IPO name to find its registrar'), value: ALQ, 'aria-label': t('Search IPOs by name'), enterkeyhint: 'search' });
+    const res = el('div', { class: 'stack', id: 'allot-res' });
+    const draw = () => {
+      res.replaceChildren();
+      const q = ALQ.trim().toLowerCase(); if (q.length < 2) return;
+      const hits = SCORED.filter(r => r.eff.name.toLowerCase().includes(q)).slice(0, 8);
+      if (!hits.length) { res.append(note('info', t('“{q}” is not in our list. Its registrar is named in the IPO’s offer papers; the pages below cover almost every IPO, and BSE’s page works for most.', { q: ALQ.trim() }))); return; }
+      const list = el('div', { class: 'list' });
+      for (const r of hits) {
+        const tg = checkTarget(r.ipo.id);
+        list.append(el('div', { class: 'list-row' }, el('div', { class: 'grow' }, el('div', { class: 't', text: r.eff.name }), el('div', { class: 's', text: (tg.reg ? t('Registrar: {r}', { r: tg.reg.short }) : t('Registrar not known: use BSE')) + (tg.allot ? ' · ' + t('result {d}', { d: dshort(tg.allot) }) : '') })),
+          el('button', { type: 'button', class: 'btn sm soft', onclick: () => openCheck(tg) }, t('Check'))));
+      }
+      res.append(list);
+    };
+    inp.addEventListener('input', () => { ALQ = inp.value; draw(); });
+    host.append(el('label', { class: 'search' }, icon('search'), inp), res);
+    draw();
+    const ac = allotmentCard(); if (ac) host.append(ac);
+    if (has('savePan')) {
+      const pl = el('div', { class: 'list' });
+      if (STATUS && STATUS.pan_saved) pl.append(settingRow('lock', t('PAN saved on this phone ({h})', { h: STATUS.pan_hint || '' }), t('Encrypted, typed into registrar pages for you'), el('button', { type: 'button', class: 'btn sm', onclick: () => { call('forgetPan'); STATUS = Object.assign({}, STATUS || {}, { pan_saved: false, pan_hint: null }); toast(t('Your PAN is forgotten')); renderAllot(); } }, t('Forget my PAN'))));
+      else pl.append(settingRow('lock', t('No PAN saved'), t('Offered the first time you check; kept encrypted on this phone only'), null));
+      host.append(el('div', { class: 'sec' }, el('h2', null, termBtn('pan', 'PAN')), pl));
+    }
+    const regs = el('div', { class: 'list' });
+    for (const g of REGISTRARS.filter(x => x.url).concat(EXCHANGES)) {
+      regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t('Works for most IPOs; asks for the application number too') : g.name })), icon('chev', 'chev')));
+    }
+    host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', null, t('Every registrar’s result page'))), el('p', { class: 'sec-sub' }, t('Each IPO uses one'), ' ', termBtn('registrar', t('registrar')), '. ', t('If you do not know which, search above or try BSE.')), regs));
+    const hist = CHECKS.slice(0, 15);
+    if (hist.length) {
+      const hl = el('div', { class: 'list' });
+      for (const c of hist) {
+        const e = c.id ? journalFor(c.id) : null, res2 = e ? resultOf(e) : null;
+        hl.append(el('button', { type: 'button', class: 'list-row', onclick: () => { if (c.id && (BYID.has(c.id) || e)) checkFor(c.id); else { const g = REGISTRARS.concat(EXCHANGES).find(x => x.short === c.reg && x.url); if (g) openCheck({ id: null, name: g.short }, g); } } },
+          el('div', { class: 'grow' }, el('div', { class: 't', text: c.name }), el('div', { class: 's', text: c.reg + ' · ' + relTime(c.at) })), res2 ? el('span', { class: 'end', text: t(RESULT_TEXT[res2]) }) : icon('chev', 'chev')));
+      }
+      host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', { text: t('Your recent checks') }), el('button', { type: 'button', class: 'link', onclick: () => { CHECKS = []; store('checks', CHECKS); renderAllot(); } }, t('Clear'))), hl));
+    }
+    host.append(el('p', { class: 'tiny muted', text: t('IPO Radar never looks up your result itself: registrars ask for a code in a picture so that only people can. We open the right page, fill what we can, and you type the code.') }));
+    host.append(footer());
+  }
+
+  // ---- on an IPO card and the IPO page ----
+  function ipoActs(r) {
+    const i = r.eff, st = r.st;
+    const inWin = inCheckWindow(r), canApply = st === 'open' || st === 'closed' || (st === 'listed' && inWin);
+    if (!canApply) return null;
+    const e = journalFor(i.id), res = e ? resultOf(e) : null;
+    const acts = el('div', { class: 'ipo-acts' });
+    const label = !e ? t('I applied') : res ? t(RESULT_TEXT[res]) : (Number(e.accounts) || 1) > 1 ? t('I applied · {a} accounts', { a: e.accounts }) : t('I applied');
+    acts.append(el('button', { type: 'button', class: 'chip-btn sm tick', 'aria-pressed': e ? 'true' : 'false', onclick: (ev) => { ev.stopPropagation(); if (e) journalSheet(i.id); else markApplied(i.id); } }, el('span', { class: 'box' }, e ? icon('check') : null), label));
+    if (inWin && !res) {
+      const al = timeline(i)[2].d, early = al && al > TODAY;
+      acts.append(el('button', { type: 'button', class: 'chip-btn sm check' + (early ? '' : ' go'), onclick: (ev) => { ev.stopPropagation(); checkFor(i.id); } }, early ? t('Result {d}', { d: relDay(al) }) : t('Check result'), icon('chev')));
+    }
+    return acts;
+  }
+  function allotPanel(r) {
+    const i = r.eff, tg = checkTarget(i.id), e = journalFor(i.id), res = e ? resultOf(e) : null;
+    const sec = section(t('Did you get shares?'));
+    const al = tg.allot;
+    const when = !al ? t('a day after bidding closes.') : daysTo(al) < 0 ? t('on {d}.', { d: dshort(al) }) : relDay(al) === dday(al) ? t('on {d}.', { d: dday(al) }) : relDay(al) + '.';
+    sec.append(el('p', { class: 'small ink2' },
+      ...(tg.reg ? [termBtn('registrar', tg.reg.short), ' ', t('runs the share lottery for this IPO and publishes the result')] : [t('We do not know this IPO’s'), ' ', termBtn('registrar', t('registrar')), t(', so the check opens BSE’s page, which works for most IPOs. The result comes out')]),
+      ' ', when));
+    if (res) sec.append(note(res === 'none' ? 'info' : 'good', t('You recorded: {r}.', { r: t(RESULT_TEXT[res]) })));
+    sec.append(el('div', { class: 'btn-row' },
+      el('button', { type: 'button', class: 'btn primary', onclick: () => checkFor(i.id) }, icon('search'), t('Check if you got shares')),
+      tg.reg ? el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[0]) }, t('Check on BSE')) : el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[1]) }, t('Check on NSE'))));
+    if (!res && (!al || al <= TODAY) && r.st !== 'open') sec.append(el('div', { class: 'al-said' }, el('span', { class: 'tiny muted', text: t('Already checked? It said:') }), outcomeButtons(i.id, false)));
+    return sec;
+  }
+
+  // ---- Planner: this month, what the odds said against what happened ----
+  function monthCard() {
+    const ym = TODAY.slice(0, 7);
+    const xs = JOURNAL.filter(e => { const d = allotOf(e) || e.at; return isIso(d) && d.slice(0, 7) === ym; });
+    if (!xs.length) return null;
+    let expN = 0, expP = 0, gotN = 0, gotP = 0, open = 0, unknown = false;
+    for (const e of xs) {
+      const acc = Number(e.accounts) || 1, x = e.exp || {};
+      if (fin(x.p)) { expN += acc * x.p; if (fin(x.ev)) expP += acc * x.p * x.ev; } else unknown = true;
+      if (fin(e.allotted)) { gotN += e.allotted; const p = entryProfit(e); if (fin(p.profit)) gotP += p.profit; } else open++;
+    }
+    const mon = MON[L()][+ym.slice(5, 7) - 1];
+    const col2 = (title, p, sub) => el('div', { class: 'stat' }, el('div', { class: 'l', text: title }), el('div', { class: 'v num ' + (p >= 0 ? 'good' : 'bad'), text: inr(p, { plus: true }) }), el('div', { class: 'l', text: sub }));
+    const card = el('div', { class: 'card stack' }, el('h2', { text: t('{m}: expected and what happened', { m: mon }) }),
+      el('div', { class: 'journal-sum', style: 'grid-template-columns:1fr 1fr' },
+        col2(t('Expected'), expP, t('about {n} allotment(s)', { n: expN < 1 ? expN.toFixed(1) : Math.round(expN) })),
+        col2(t('Actual so far'), gotP, t('{n} allotment(s)', { n: gotN }))));
+    const parts = [t('{n} application(s) this month.', { n: xs.reduce((a, e) => a + (Number(e.accounts) || 1), 0) })];
+    if (open) parts.push(t('{n} still waiting for a result.', { n: open }));
+    if (unknown) parts.push(t('Some had no odds yet, so they are left out of “expected”.'));
+    card.append(el('p', { class: 'tiny muted', text: parts.join(' ') + ' ' + t('Expected is an average; most months bring zero or one allotment.') }));
+    return card;
+  }
+
+  // ---- "I got shares" picture: the IPO and the odds, never the PAN ----
+  async function drawAllottedCard(e) {
+    const r = BYID.get(e.id), i = r ? r.eff : null, s = r ? r.score : null;
+    const cv = document.createElement('canvas'); cv.width = CARD.w; cv.height = CARD.h; const c = cv.getContext('2d');
+    await fontsReady(); cardHead(c, await logoImg(), t('Indian IPOs, in plain words'));
+    const p = CARD.pad; let y = 290;
+    c.fillStyle = CP.goodSoft; rr(c, p, y - 70, CARD.w - 2 * p, 420, 30); c.fill();
+    c.fillStyle = CP.good; c.font = cFont(44, 700); c.fillText(t('I got shares in'), p + 44, y + 10);
+    c.fillStyle = CP.ink; c.font = cFont(64, 700); y = wrapT(c, e.name, p + 44, y + 96, CARD.w - 2 * p - 88, 74, 3);
+    const al = s && s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : (e.exp && fin(e.exp.p) ? e.exp.p : null);
+    c.fillStyle = CP.ink2; c.font = cFont(30, 500);
+    if (al !== null && al < 0.999) wrapT(c, t('Only about {a} applicants got shares.', { a: allotText(al) }), p + 44, y + 20, CARD.w - 2 * p - 88, 40, 2);
+    y = 760;
+    const bw = (CARD.w - 2 * p - 24) / 2, bh = 210;
+    const lg = i && i.listing && fin(i.listing.gain_pct) ? Number(i.listing.gain_pct) : null;
+    statC(c, p, y, bw, bh, t('Listing day'), lg !== null ? pct(lg, 1) : (i && i.listing_date ? dshort(i.listing_date) : '–'), lg !== null ? t('versus the issue price') : t('shares start trading'), lg === null ? CP.ink : lg > 0 ? CP.good : CP.crit);
+    statC(c, p + bw + 24, y, bw, bh, t('Board'), boardName(e.board), i && i.registrar ? t('result by {r}', { r: regKnownName(i.registrar) }) : '', CP.ink);
+    cardFoot(c); return cv;
+  }
+  function shareAllottedCard(e) { openCard(t('I got shares'), () => drawAllottedCard(e), String(e.name).replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '-allotted.png', t('I got shares in the {n} IPO! Checked with IPO Radar.', { n: e.name })); }
 
   // --------------------------------------------------------------- proof ---
   const REPO = 'https://github.com/vysakhsuresh/ipo-radar';
@@ -1210,9 +1723,14 @@
     model: { t: 'The model', d: ['The chances come from a statistical model fitted on past Indian listings. Until it has enough history it runs on documented starting weights, and the app says so. The Track record tab shows how its calls turned out.'] },
     fresh: { t: 'Fresh issue', d: ['New shares created by the company. The money goes into the business, for growth or paying debt.'] },
     ofs: { t: 'Offer for sale (OFS)', d: ['Existing owners selling their shares. The money goes to them, not to the company. An IPO that is almost all OFS means insiders are cashing out.'] },
+    registrar: { t: 'Registrar', d: ['The firm a company hires to handle its shares. It runs the share lottery, decides who gets shares and publishes the result on its website. KFintech, MUFG Intime (once called Link Intime) and Bigshare handle most IPOs.', 'Each IPO uses one registrar, so the result is only on that registrar’s website (and on the exchanges’ pages). IPO Radar opens the right one for you.'] },
+    pan: { t: 'PAN', d: ['Your Permanent Account Number: the 10-character tax ID on your PAN card, like ABCDE1234F. Every IPO application is tied to it, so it is the easiest way to look up your result.', 'If you let IPO Radar remember it, it is kept encrypted on this phone only and typed into the registrar’s page for you. It is never sent to us. You can forget it any time from More.'] },
+    captcha: { t: 'The code in the picture (captcha)', d: ['A few letters or numbers drawn in a picture that you type in to show you are a person. Registrars use it to keep robots out, so you always type it yourself; no app can or should do it for you.'] },
+    allotday: { t: 'Allotment result day', d: ['The day the share lottery is done and the registrar publishes who got shares, usually the working day after bidding closes. Results often appear in the evening.', 'If you got shares, they reach your demat account the next working day. If not, the money blocked in your bank account is released.'] },
+    demat: { t: 'Demat account', d: ['The account that holds your shares, opened through your broker (Zerodha, Groww, Upstox and so on). Allotted IPO shares arrive there, and you sell them from your broker app.'] },
     anchor: { t: 'Anchor investors', d: ['Big institutions that buy a part of the IPO a day before it opens. Half of their shares are locked for 30 days after allotment and the rest for 90 days; prices often dip when those lock-ins end.'] },
   };
-  const TERM_ORDER = ['howto', 'verdicts', 'chance', 'gain', 'range', 'allot', 'worth', 'gmp', 'sub', 'qib', 'nii', 'retail', 'lot', 'charges', 'tax', 'sme', 'fresh', 'ofs', 'anchor', 'gamble', 'model'];
+  const TERM_ORDER = ['howto', 'verdicts', 'chance', 'gain', 'range', 'allot', 'worth', 'gmp', 'sub', 'qib', 'nii', 'retail', 'lot', 'charges', 'tax', 'sme', 'fresh', 'ofs', 'anchor', 'gamble', 'model', 'allotday', 'registrar', 'pan', 'captcha', 'demat'];
   function openExplain(key) {
     const tm = TERMS[key]; if (!tm) return;
     openSheet(t(tm.t), [...tm.d.map(x => el('p', { text: t(x) })), el('button', { type: 'button', class: 'linkish', style: 'justify-self:start', onclick: glossarySheet }, t('All words used in this app'))]);
@@ -1282,6 +1800,10 @@
     const host = $('#screen-more'); host.replaceChildren();
     host.append(el('div', { class: 'hello' }, el('h1', { text: t('More') })));
     host.append(journalBlock());
+    const alr = el('div', { class: 'list' });
+    alr.append(settingRow('search', t('Check allotment results'), t('Every registrar’s page, for any IPO, and your past checks'), null, () => go('allot')));
+    if (has('savePan')) alr.append(settingRow('lock', STATUS && STATUS.pan_saved ? t('PAN saved on this phone ({h})', { h: STATUS.pan_hint || '' }) : t('No PAN saved'), STATUS && STATUS.pan_saved ? t('Typed into registrar pages for you') : t('Offered the first time you check'), STATUS && STATUS.pan_saved ? el('button', { type: 'button', class: 'btn sm', onclick: () => { call('forgetPan'); STATUS = Object.assign({}, STATUS || {}, { pan_saved: false, pan_hint: null }); toast(t('Your PAN is forgotten')); renderMore(); } }, t('Forget my PAN')) : null));
+    host.append(el('div', { class: 'sec' }, el('h2', { text: t('Allotment') }), alr));
     // look & language
     const look = el('div', { class: 'list' });
     look.append(settingRow('globe', t('Language'), null, segEl([['en', 'English'], ['hi', 'हिन्दी']], PREF.lang, (v) => { PREF.lang = v; store('lang', v); applyPrefs(); rerender(); }, t('Language'))));
@@ -1291,7 +1813,7 @@
     // alerts
     const nat = !!N, al = el('div', { class: 'list' });
     const setAlert = (k) => (on) => { ALERTS[k] = on; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); };
-    const alertDefs = [['opening', 'bell', 'Bidding opens', 'For IPOs on your watchlist'], ['closing', 'clock', 'Last day to apply', 'Morning reminder for your watchlist'], ['allotment', 'check', 'Allotment result day', 'So you can check if you got shares'], ['listing', 'flag', 'Listing day', 'The day before and on the day'], ['verdict', 'shield', 'Label changes', 'When a watched IPO moves, say from Leaning yes to Avoid']];
+    const alertDefs = [['opening', 'bell', 'Bidding opens', 'For IPOs on your watchlist'], ['closing', 'clock', 'Last day to apply', 'Morning reminder for your watchlist'], ['allotment', 'check', 'Allotment result day', 'For IPOs you applied for or watch, with a shortcut to check'], ['listing', 'flag', 'Listing day', 'The day before and on the day'], ['verdict', 'shield', 'Label changes', 'When a watched IPO moves, say from Leaning yes to Avoid']];
     for (const [k, ic, tl, sub] of alertDefs) al.append(settingRow(ic, t(tl), t(sub), switchEl(ALERTS[k], setAlert(k), t(tl), !nat)));
     const rh = STATUS && STATUS.reminder_hour !== undefined && STATUS.reminder_hour !== null ? STATUS.reminder_hour : -1;
     al.append(settingRow('clock', t('Reminder time'), t((REMINDER_OPTS.find(o => o[0] === Number(rh)) || REMINDER_OPTS[0])[1]), null, nat ? () => pickSheet(t('Reminder time'), REMINDER_OPTS.map(([k, l]) => [k, t(l)]), rh, (v) => { call('setReminderHour', Number(v)); STATUS = Object.assign({}, STATUS || {}, { reminder_hour: Number(v) }); renderMore(); }) : null));
@@ -1487,6 +2009,7 @@
     if (r.tab === 'ipo' && BYID.has(r.id)) { UI.prevTab = 'ipos'; UI.ipo = r.id; UI.tab = 'ipo'; setHash('home', false); setHash('ipo/' + encodeURIComponent(r.id), true); pushedDetail = true; }
     else { const tb = r.tab || load('tab', 'home'); UI.tab = SCREENS.includes(tb) && tb !== 'ipo' ? tb : 'home'; setHash(UI.tab, false); }
     renderTop(); show({ top: true });
+    syncApplied();
   }
   // The Android shell hands in fresher data. Re-render in place: same screen, same filters, same scroll.
   window.ipoRadarLoad = function (payload) {

@@ -538,8 +538,12 @@ def parse_ipo_page(html: str | None, url: str, today: date | None = None) -> dic
     m = re.search(r"IPO Registrar\s+(.+?)\s+(?:\+?\d[\d\- ]{6,}|[\w.]+@|Visit Website)", text)
     if not m:
         m = re.search(r"([A-Z][\w.&() -]{3,80}?) is the registrar", text)
-    if m:
-        r["registrar"] = {"name": m.group(1).strip()}
+    reg = m.group(1).strip() if m else None
+    if not reg:
+        # some pages carry the registrar only as a row of the details table
+        reg = (_kv(kv, "registrar", "ipo registrar") or "").strip() or None
+    if reg:
+        r["registrar"] = {"name": re.sub(r"\s+", " ", reg)[:120]}
     anchor_amt = first_number(_kv(kv, "anchor portion"))
     anchor_date = parse_date(_kv(kv, "bid date"), ref=today)
     lock50 = parse_date(_kv(kv, "anchor lock-in period end date for 50%"), ref=today)
@@ -639,7 +643,15 @@ def fetch(http: Http, today: date, with_subscription: bool = True, with_pages: b
             break
     if with_pages:
         n = 0
-        for p in list(rows.values()):
+
+        def need(p: dict) -> int:
+            # IPOs around their allotment day without a registrar first, so the page
+            # cap never leaves the app unable to open the right allotment-status page
+            st = derive_status(p, today)
+            no_reg = not (p.get("registrar") or {}).get("name")
+            return 0 if (no_reg and st in ("open", "closed")) else 1 if no_reg else 2
+
+        for p in sorted(rows.values(), key=need):
             if n >= max_pages or not p.get("ipo_url") or "/ipo/" not in p["ipo_url"]:
                 continue
             st = derive_status(p, today)

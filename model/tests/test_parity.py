@@ -49,3 +49,16 @@ def test_js_and_python_scores_match(fixture):
     assert len(py) == len(js)
     for p, j in zip(py, js):
         _walk(p, j)
+
+
+def test_registrar_tables_match():
+    """site/app.js REGISTRARS (with each page's form selectors) and fetch/normalize.py
+    REGISTRARS must name the same registrars, patterns and status pages, in order."""
+    import re
+    from fetch.normalize import REGISTRARS as PY
+    with open(os.path.join(ROOT, "site", "app.js"), encoding="utf-8") as fh:
+        src = fh.read()
+    block = src[src.index("const REGISTRARS = ["):src.index("const EXCHANGES = [")]
+    js = re.findall(r"re: '((?:[^'\\]|\\.)*)', name: '([^']*)', short: '[^']*', url: (null|'[^']*')", block)
+    js = [(r.replace("\\\\", "\\"), n, None if u == "null" else u.strip("'")) for r, n, u in js]
+    assert [(p, c, u) for p, c, u in PY] == js

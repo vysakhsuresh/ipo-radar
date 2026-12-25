@@ -18,7 +18,9 @@ import java.util.concurrent.TimeUnit
  * 09:00 IST when only the alert switches are on), refresh the data, then post
  * ONE notification combining every due alert for watched IPOs — bidding opens
  * today, last bidding day, allotment day, listing on the next trading day — and
- * any verdict changes. Re-schedules itself for the next day after running.
+ * any verdict changes. Separately, for IPOs the person marked "I applied", one
+ * "Allotment for <IPO> is out today, tap to check" notification on result day
+ * that opens the in-app check. Re-schedules itself for the next day after running.
  */
 class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
@@ -28,6 +30,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
             val dates = Alerts.takeDateLines(ctx)
             val verdicts = Alerts.takeVerdictLines(ctx)
             Alerts.post(ctx, dates, verdicts, null)
+            Alerts.postAllotments(ctx, Alerts.takeAppliedAllotments(ctx))
         } finally {
             schedule(ctx, hour(ctx))
         }
@@ -38,6 +41,7 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
         const val NAME = "ipo-radar-reminder"
         const val KEY_HOUR = "reminder_hour"      // -1 = off
         const val KEY_WATCH = "watchlist"         // JSON array of IPO ids
+        const val KEY_APPLIED = "applied"         // JSON array of {id, name, allot} awaiting a result
         private const val DEFAULT_HOUR = 9
 
         fun hour(ctx: Context): Int = DataFeed.prefs(ctx).getInt(KEY_HOUR, -1)
@@ -46,10 +50,16 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
             (0 until a.length()).map { a.getString(it) }.toSet()
         }.getOrDefault(emptySet())
 
+        fun applied(ctx: Context): List<org.json.JSONObject> = runCatching {
+            val a = JSONArray(DataFeed.prefs(ctx).getString(KEY_APPLIED, "[]") ?: "[]")
+            (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+        }.getOrDefault(emptyList())
+
         /** The hour the daily run happens at, or -1 when nothing needs it. */
         fun effectiveHour(ctx: Context, hour: Int): Int = when {
             hour in 0..23 -> hour
             Alerts.anyDateAlert(ctx) || Alerts.prefs(ctx)["verdict"] == true -> DEFAULT_HOUR
+            Alerts.prefs(ctx)["allotment"] == true && applied(ctx).isNotEmpty() -> DEFAULT_HOUR
             else -> -1
         }
 

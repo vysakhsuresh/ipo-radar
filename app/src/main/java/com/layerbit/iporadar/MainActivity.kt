@@ -70,6 +70,14 @@ import java.util.concurrent.Executors
  *   verdict tier changed. Missing keys keep their current value. Asks for the
  *   notification permission (Android 13+) when any is on.
  * - `notificationsAllowed(): bool` — whether the app may post notifications right now.
+ * - `openCheck(json)` — open a registrar's allotment page in the in-app check view:
+ *   `{url, ipo, fill, header}` (see [AllotmentCheck]); `closeCheck()`, `checkReload()`,
+ *   `checkOpenBrowser()` (the page now showing, in the phone's browser), `setCheckHeader(cssPx)`.
+ * - `savePan(pan): bool` — opt-in: keep the PAN encrypted on this phone ([PanVault]); false if malformed.
+ *   `forgetPan()` deletes it. The page only ever sees `pan_saved` / `pan_hint` in the status.
+ * - `copyText(text)` — put text on the clipboard.
+ * - `setApplied(json)` — `[{id, name, allot, reg_url}]`: IPOs the person applied for and has
+ *   not recorded a result for; ReminderWorker sends the allotment-day notification for these.
  * - `setTheme(mode: string)` — "system" | "light" | "dark": status/navigation bar
  *   icons and the colour behind them follow the page's theme.
  * - `touchState(innerScrolled: bool)` — internal; sent by a helper the app injects so
@@ -78,9 +86,12 @@ import java.util.concurrent.Executors
  * ## Status object
  * `{platform, version, version_code, downloaded_at, last_success_at, last_attempt_at,
  *   generated_at, changed, schedule_hours, notify, reminder_hour, watchlist[], alerts{…},
- *   notifications_allowed, theme, has_track, online, refreshing, error}`;
+ *   notifications_allowed, theme, has_track, online, refreshing, error, check, pan_saved, pan_hint}`;
  * times are epoch ms (0 = never) except `generated_at` (the snapshot's own ISO string);
  * `changed` = whether the last completed refresh brought new data.
+ *
+ * Native → page for the check view: `ipoRadarCheck(event)` (see [AllotmentCheck]) and
+ * `ipoRadarOpenCheck(id)` when the allotment-day notification is tapped.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -88,6 +99,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var swipe: SwipeRefreshLayout
     private lateinit var backCallback: OnBackPressedCallback
+    private lateinit var check: AllotmentCheck
+    private var pendingCheck: String? = null
+    private var cachedLoaded = false
     private val io = Executors.newSingleThreadExecutor()
     private var pageReady = false
     private var refreshing = false
@@ -117,6 +131,8 @@ function inner(t){for(var e=t;e&&e.nodeType===1&&e!==document.body&&e!==document
 if(e.scrollTop>0){var o=getComputedStyle(e).overflowY;if(o==='auto'||o==='scroll'||o==='overlay')return true;}}return false;}
 document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inner(ev.target));}catch(_){}},{passive:true,capture:true});})();"""
 
+        const val EXTRA_CHECK = "ipo_radar_check"           // IPO id: open its allotment check
+
         private const val BACK_JS = "(function(){try{return window.ipoRadarBack?window.ipoRadarBack()===true:false}catch(e){return false}})()"
     }
 
@@ -133,6 +149,8 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
         swipe.addView(web)
         root.addView(swipe)
         setContentView(root)
+        check = AllotmentCheck(this, root, swipe) { ev -> if (pageReady && !isDestroyed) web.evaluateJavascript("window.ipoRadarCheck && window.ipoRadarCheck($ev)", null) }
+        pendingCheck = intent?.getStringExtra(EXTRA_CHECK)
         applyBars()
 
         // Edge to edge: the WebView is padded by the system bars / cutout / keyboard so nothing
@@ -184,7 +202,9 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
                     runOnUiThread {
                         if (isDestroyed) return@runOnUiThread
                         js?.let { web.evaluateJavascript(it, null) }
+                        cachedLoaded = true
                         pushStatus(null)
+                        runPendingCheck()
                         refresh(manual = false)
                     }
                 }
@@ -203,6 +223,7 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
 
         backCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (check.isOpen) { check.back(); return }
                 if (!pageReady) { defaultBack(); return }
                 web.evaluateJavascript(BACK_JS) { handled -> if (handled != "true") defaultBack() }
             }
@@ -212,6 +233,19 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
         RefreshWorker.schedule(this, DataFeed.prefs(this).getInt(DataFeed.KEY_SCHEDULE_HOURS, 0))
         ReminderWorker.schedule(this, ReminderWorker.hour(this))
         web.loadUrl(START)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_CHECK)?.let { pendingCheck = it; runPendingCheck() }
+    }
+
+    /** The allotment-day notification was tapped: open that IPO's check once the page has its data. */
+    private fun runPendingCheck() {
+        val id = pendingCheck ?: return
+        if (!pageReady || !cachedLoaded) return
+        pendingCheck = null
+        web.evaluateJavascript("window.ipoRadarOpenCheck && window.ipoRadarOpenCheck(" + JSONObject.quote(id) + ")", null)
     }
 
     private fun defaultBack() {
@@ -253,6 +287,9 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
         window.decorView.setBackgroundColor(bg)
     }
 
+    fun isOnline(): Boolean = online()
+    fun openExternalUrl(url: String) = openExternal(url)
+
     private fun online(): Boolean {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
@@ -283,6 +320,9 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
             .put("online", online())
             .put("refreshing", refreshing)
             .put("error", error ?: p.getString(DataFeed.KEY_LAST_ERROR, null) ?: JSONObject.NULL)
+            .put("check", true)
+            .put("pan_saved", PanVault.saved(this))
+            .put("pan_hint", PanVault.hint(this) ?: JSONObject.NULL)
     }
 
     private fun pushStatus(error: String?) {
@@ -418,6 +458,36 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
             runOnUiThread { pushStatus(null) }
         }
 
+        @JavascriptInterface fun openCheck(json: String) { runOnUiThread { if (!isDestroyed) check.open(json) } }
+        @JavascriptInterface fun closeCheck() { runOnUiThread { check.close(silent = false) } }
+        @JavascriptInterface fun checkReload() { runOnUiThread { check.reload() } }
+        @JavascriptInterface fun checkOpenBrowser() { runOnUiThread { check.currentUrl()?.let { this@MainActivity.openExternal(it) } } }
+        @JavascriptInterface fun setCheckHeader(css: Int) { runOnUiThread { check.setHeader(css) } }
+
+        @JavascriptInterface fun savePan(pan: String): Boolean {
+            val ok = PanVault.save(this@MainActivity, pan)
+            runOnUiThread { pushStatus(null); if (ok) check.refill() }
+            return ok
+        }
+
+        @JavascriptInterface fun forgetPan() {
+            PanVault.forget(this@MainActivity)
+            runOnUiThread { pushStatus(null) }
+        }
+
+        @JavascriptInterface fun copyText(text: String) {
+            runOnUiThread {
+                val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("IPO name", text))
+            }
+        }
+
+        @JavascriptInterface fun setApplied(json: String) {
+            val clean = runCatching { JSONArray(json).toString() }.getOrDefault("[]")
+            DataFeed.prefs(this@MainActivity).edit().putString(ReminderWorker.KEY_APPLIED, clean).apply()
+            ReminderWorker.schedule(this@MainActivity, ReminderWorker.hour(this@MainActivity))
+        }
+
         @JavascriptInterface fun setTheme(mode: String) {
             val m = mode.lowercase().takeIf { it == "light" || it == "dark" } ?: "system"
             DataFeed.prefs(this@MainActivity).edit().putString(KEY_THEME, m).apply()
@@ -433,6 +503,7 @@ document.addEventListener('touchstart',function(ev){try{IpoNative.touchState(inn
     }
 
     override fun onDestroy() {
+        check.destroy()
         io.shutdown()
         web.removeJavascriptInterface("IpoNative")
         (web.parent as? android.view.ViewGroup)?.removeView(web)

@@ -275,3 +275,20 @@ def test_history_gmp_is_the_last_quote_before_listing():
     g = rows[0]["gmp"]
     assert g["rs"] == 22.0 and g["as_of"] == "2026-11-26" and [h["date"] for h in g["history"]] == ["2026-11-20", "2026-11-26"]
     assert "gmp_pre_listing" in rows[0]["flags"]
+
+
+def test_registrar_pages_extra_and_retired():
+    assert nz.registrar_info("MAS Services Ltd.")["status_url"] == "https://www.masserv.com/opt.asp"
+    assert nz.registrar_info("Mas Services Limited")["status_url"] == "https://www.masserv.com/opt.asp"
+    # pages that no longer work give no URL, so the app falls back to the exchanges
+    assert nz.registrar_info("Kosmic RTA Private Limited")["status_url"] is None
+    assert nz.registrar_info("Beetal Financial & Computer Services Pvt Ltd")["status_url"] is None
+
+
+def test_timeline_replaces_impossible_source_dates():
+    row = {"close_date": "2026-12-10", "allotment_date": "0003-12-11", "refund_date": "2026-12-12", "demat_date": "2027-03-01"}
+    nz.fill_timeline(row)
+    assert row["allotment_date"] == "2026-12-11"
+    assert row["refund_date"] == "2026-12-12"          # a plausible source date is kept
+    assert row["demat_date"] == "2026-12-14"           # T+2 trading days (Fri 11 is T+1)
+    assert row["timeline_estimated"] is True

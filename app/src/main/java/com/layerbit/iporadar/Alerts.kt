@@ -21,9 +21,10 @@ import java.time.ZoneId
  * Local notifications for the watchlist. Everything is opt-in (see [Prefs]) and
  * computed on the phone from the cached snapshot; nothing is pushed from a server.
  *
- * Spam rules: each run (one worker execution) posts at most ONE notification,
- * combining every alert line into it, and every (IPO, kind, date) alert fires
- * at most once.
+ * Spam rules: each run (one worker execution) posts at most ONE watchlist
+ * notification, combining every alert line into it, plus at most one
+ * allotment-result notification for IPOs the person applied for; every
+ * (IPO, kind, date) alert fires at most once.
  */
 object Alerts {
     val IST: ZoneId = ZoneId.of("Asia/Kolkata")
@@ -32,11 +33,13 @@ object Alerts {
     const val CH_WATCH = "watchlist_dates"
     const val CH_VERDICT = "verdict_changes"
     const val CH_UPDATES = "updates"
+    const val CH_ALLOT = "allotment_results"
 
     // One notification id per channel: a newer one replaces the older one.
     private const val ID_WATCH = 100
     private const val ID_VERDICT = 200
     private const val ID_UPDATES = 1
+    private const val ID_ALLOT = 300
 
     const val KEY_ALERTS = "alerts"                 // JSON {"opening":bool,...}
     private const val KEY_TIERS = "verdict_tiers"   // JSON {id: tier} from the last snapshot
@@ -134,6 +137,7 @@ object Alerts {
         val on = prefs(ctx)
         val watched = ReminderWorker.watchlist(ctx)
         if (watched.isEmpty()) return emptyList()
+        val applied = ReminderWorker.applied(ctx).map { it.optString("id") }.toSet()
         val live = DataFeed.cachedText(ctx, "live") ?: return emptyList()
         val ipos = runCatching { JSONObject(live).getJSONArray("ipos") }.getOrNull() ?: return emptyList()
         val p = DataFeed.prefs(ctx)
@@ -147,6 +151,7 @@ object Alerts {
             val r = ipos.optJSONObject(i) ?: continue
             val id = r.optString("id")
             if (id !in watched) continue
+            val appliedHere = id in applied
             val name = r.optString("name")
             val open = date(r.optString("open_date"))
             val close = date(r.optString("close_date"))
@@ -160,15 +165,73 @@ object Alerts {
             }
             if (on["opening"] == true && open == today) add("opening", "$name: bidding opens today · $verdict")
             if (on["closing"] == true && close == today) add("closing", "$name: last bidding day · $verdict")
-            if (on["allotment"] == true && allot == today) add("allotment", "$name: allotment expected today")
+            if (on["allotment"] == true && allot == today && !appliedHere) add("allotment", "$name: allotment expected today")
             if (on["listing"] == true && listing == next) add("listing", "$name: lists ${if (next == today.plusDays(1)) "tomorrow" else "on " + next.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}")
         }
         p.edit().putString(KEY_FIRED, JSONArray(fired.toList()).toString()).apply()
         return lines
     }
 
+    /**
+     * IPOs the person marked as applied whose allotment result comes out [today] and that
+     * have not been announced yet: (id, name) pairs. Needs the "Allotment result day" switch.
+     */
+    fun takeAppliedAllotments(ctx: Context, today: LocalDate = LocalDate.now(IST)): List<Pair<String, String>> {
+        if (prefs(ctx)["allotment"] != true) return emptyList()
+        val applied = ReminderWorker.applied(ctx)
+        if (applied.isEmpty()) return emptyList()
+        val rows = HashMap<String, JSONObject>()
+        DataFeed.cachedText(ctx, "live")?.let { txt ->
+            val a = runCatching { JSONObject(txt).getJSONArray("ipos") }.getOrNull()
+            if (a != null) for (i in 0 until a.length()) a.optJSONObject(i)?.let { rows[it.optString("id")] = it }
+        }
+        val p = DataFeed.prefs(ctx)
+        val firedArr = runCatching { JSONArray(p.getString(KEY_FIRED, "[]")) }.getOrDefault(JSONArray())
+        val fired = (0 until firedArr.length()).map { firedArr.getString(it) }.toMutableSet()
+        val out = ArrayList<Pair<String, String>>()
+        for (a in applied) {
+            val id = a.optString("id").takeIf { it.isNotEmpty() } ?: continue
+            val r = rows[id]
+            val allot = date(r?.optString("allotment_date")) ?: date(r?.optString("close_date"))?.let { nextTradingDay(it) } ?: date(a.optString("allot"))
+            if (allot != today) continue
+            val key = "$id|applied|$today"
+            if (key in fired) continue
+            fired.add(key)
+            out.add(id to (r?.optString("name")?.takeIf { it.isNotEmpty() } ?: a.optString("name", "your IPO")))
+        }
+        if (out.isNotEmpty()) p.edit().putString(KEY_FIRED, JSONArray(fired.toList()).toString()).apply()
+        return out
+    }
+
+    /** One notification for today's allotment results; a single IPO opens straight into its check. */
+    @android.annotation.SuppressLint("MissingPermission")   // checked by allowed()
+    fun postAllotments(ctx: Context, due: List<Pair<String, String>>): Boolean {
+        if (due.isEmpty() || !allowed(ctx)) return false
+        ensureChannels(ctx)
+        val one = due.size == 1
+        val title = if (one) "Allotment result day" else "${due.size} allotment results today"
+        val text = if (one) "Allotment for ${due[0].second} is out today, tap to check" else "Tap to check: " + due.joinToString(", ") { it.second }
+        val intent = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(MainActivity.EXTRA_CHECK, if (one) due[0].first else "*")
+        val open = PendingIntent.getActivity(ctx, ID_ALLOT, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = NotificationCompat.Builder(ctx, CH_ALLOT)
+            .setSmallIcon(R.drawable.ic_stat_radar)
+            .setColor(ContextCompat.getColor(ctx, R.color.accent))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+        return runCatching { NotificationManagerCompat.from(ctx).notify(ID_ALLOT, b.build()); true }.getOrDefault(false)
+    }
+
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(NotificationChannel(CH_ALLOT, "Allotment results", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "On result day for IPOs you applied for, with a shortcut to check"
+        })
         nm.createNotificationChannel(NotificationChannel(CH_WATCH, "Watchlist dates", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Bidding opens, last bidding day, allotment and listing for IPOs you watch"
         })

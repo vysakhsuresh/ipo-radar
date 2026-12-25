@@ -876,6 +876,11 @@ def fill_timeline(row: dict, holidays: set[str] | None = None) -> dict:
         return row
     est = False
     for key, n in (("allotment_date", 1), ("refund_date", 2), ("demat_date", 2)):
+        # a source date that cannot be right (a mangled year such as 0003-12-11, or one
+        # before bidding closed or a month after) is replaced by the T+3 estimate
+        got = to_date(row.get(key))
+        if row.get(key) and not (got and cd <= got <= cd + timedelta(days=30)):
+            row[key] = None
         if not row.get(key):
             row[key] = add_trading_days(cd, n, holidays).isoformat()
             est = True
@@ -893,6 +898,9 @@ def fill_timeline(row: dict, holidays: set[str] | None = None) -> dict:
     return row
 
 
+# Registrars and their public allotment-status pages. Mirrored, with each page's form
+# selectors, by REGISTRARS in site/app.js (same order; model/tests/test_parity.py checks).
+# url None = no working public page found: the app falls back to the exchanges' pages.
 REGISTRARS = (
     (r"kfin|karvy", "KFin Technologies", "https://ipostatus.kfintech.com/"),
     (r"link\s*intime|mufg|in\.mpms", "MUFG Intime India (Link Intime)", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"),
@@ -902,8 +910,9 @@ REGISTRARS = (
     (r"maashitla", "Maashitla Securities", "https://maashitla.com/allotment-status/public-issues"),
     (r"purva", "Purva Sharegistry", "https://www.purvashare.com/investor-service/ipo-query"),
     (r"integrated registry", "Integrated Registry Management Services", "https://www.integratedregistry.in/RegistrarsToSTA.aspx"),
-    (r"kosmic", "Kosmic RTA", "https://www.kosmic.co.in/ipo-allotment-status"),
-    (r"beetal", "Beetal Financial & Computer Services", "https://www.beetalfinancial.com/ipo-allotment-status"),
+    (r"kosmic", "Kosmic RTA", None),             # the old URL now serves an unrelated shop
+    (r"beetal", "Beetal Financial & Computer Services", None),   # the old URL is a 404
+    (r"\bmas serv", "MAS Services", "https://www.masserv.com/opt.asp"),
 )
 
 
