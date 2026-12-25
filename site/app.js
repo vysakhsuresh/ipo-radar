@@ -1186,12 +1186,12 @@
     const e = newEntry(id); if (!e) return;
     JOURNAL = JOURNAL.filter(x => x.id !== id); JOURNAL.unshift(e); saveJournal();
     // the first "I applied" turns on the result-day reminder (once; turning it off later sticks)
-    let msg = t('Marked as applied. Tap it again to change the number of accounts.');
+    let msg = t('Marked. Tap again to change accounts.');
     if (N && !load('allot_alert_auto', false)) {
       store('allot_alert_auto', true);
       if (!ALERTS.allotment) { ALERTS.allotment = true; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); }
     }
-    if (N && ALERTS.allotment && e.allot) msg = t('Marked. We will remind you on result day, {d}.', { d: dday(e.allot) });
+    if (N && ALERTS.allotment && e.allot) msg = t('Marked. Reminder on result day, {d}.', { d: dshort(e.allot) });
     toast(msg);
     rerender();
   }
@@ -1246,7 +1246,10 @@
     if (typeof ev.online === 'boolean') CHK.online = ev.online;
     if (typeof ev.can_back === 'boolean') CHK.canBack = ev.can_back;
     if (ev.state === 'filled') CHK.fill = ev.fill || null;
-    else if (ev.state === 'loading') { if (CHK.state !== 'loading') CHK.fill = null; CHK.state = 'loading'; if (fin(ev.progress)) CHK.progress = ev.progress; }
+    else if (ev.state === 'loading') {
+      if (fin(ev.progress) && ev.progress >= 100 && CHK.state !== 'loading') return;   // a late progress tick after the page finished
+      if (CHK.state !== 'loading') CHK.fill = null; CHK.state = 'loading'; if (fin(ev.progress)) CHK.progress = ev.progress;
+    }
     else CHK.state = ev.state;
     renderCheckbar();
   };
@@ -1278,7 +1281,8 @@
       if (ipo === 'selected' || ipo === 'already') steps.append(stepLine(true, t('IPO picked')));
       else if (ipo === 'nomatch' || ipo === 'empty') {
         const later = tg.allot && tg.allot >= TODAY;
-        steps.append(stepLine(false, later ? t('Not in their list yet. It usually appears by the evening of {d}.', { d: relDay(tg.allot) }) : t('Not in their list. Make sure this is the right website, or try BSE.'), 'warn'));
+        steps.append(stepLine(false, later ? t('Not in their list yet. It usually appears by the evening of {d}.', { d: relDay(tg.allot) }) : t('Not in their list.'), 'warn'));
+        if (!reg.exchange) steps.append(el('button', { type: 'button', class: 'linkish', onclick: () => { const tg2 = CHK.target; call('closeCheck'); setTimeout(() => openCheck(tg2, EXCHANGES[0]), 60); } }, t('Try BSE instead')));
       } else steps.append(stepLine(false, t('Pick {n} from their list', { n: tg.name })));
     }
     const pan = f ? f.pan : null;
@@ -1298,9 +1302,10 @@
       return box;
     }
     if (CHK.panForm === 'offer') {
-      box.append(el('p', { class: 'small' }, el('b', null, t('Save a step next time?')), ' ', t('IPO Radar can type your'), ' ', termBtn('pan', 'PAN'), ' ', t('into this page for you.')),
-        el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn sm primary', onclick: () => { CHK.panForm = 'form'; renderCheckbar(); setTimeout(() => { const n = $('#cb-pan'); if (n) n.focus(); }, 30); } }, t('Yes, remember my PAN')),
-          el('button', { type: 'button', class: 'btn sm ghost', onclick: () => { store('pan_offer_done', true); CHK.panForm = false; renderCheckbar(); } }, t('Not now'))));
+      box.classList.add('offer');
+      box.append(el('p', { class: 'small grow' }, t('Type your'), ' ', termBtn('pan', 'PAN'), ' ', t('for you every time?')),
+        el('button', { type: 'button', class: 'btn sm primary', onclick: () => { CHK.panForm = 'form'; renderCheckbar(); setTimeout(() => { const n = $('#cb-pan'); if (n) n.focus(); }, 30); } }, t('Remember my PAN')),
+        el('button', { type: 'button', class: 'icon-btn sm', 'aria-label': t('Not now'), onclick: () => { store('pan_offer_done', true); CHK.panForm = false; renderCheckbar(); } }, icon('x')));
       return box;
     }
     const inp = el('input', { id: 'cb-pan', type: 'text', maxlength: '10', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCDE1234F', 'aria-describedby': 'cb-pan-help' });
@@ -1329,11 +1334,10 @@
         el('h2', { id: 'cb-title', text: tg && tg.id ? tg.name : reg.name })),
       el('button', { type: 'button', class: 'icon-btn', id: 'cb-close', 'aria-label': t('Close'), onclick: closeCheckbar }, icon('x')));
     const chips = el('div', { class: 'chips cb-chips', role: 'group', 'aria-label': t('Shortcuts') });
-    if (tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => copyName(tg.name) }, icon('copy'), t('Copy IPO name')));
+    if (tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => copyName(tg.name) }, icon('copy'), t('Copy name')));
     const panSaved = !!(STATUS && STATUS.pan_saved);
     chips.append(el('button', { type: 'button', class: 'chip-btn sm', 'aria-expanded': CHK.panForm ? 'true' : 'false', onclick: () => { CHK.panForm = CHK.panForm ? false : (panSaved ? 'manage' : 'form'); renderCheckbar(); } }, icon(panSaved ? 'lock' : 'plus'), panSaved ? t('PAN {h}', { h: STATUS.pan_hint || '' }) : t('Fill my PAN for me')));
     if (CHK.canBack) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => window.ipoRadarBack && window.ipoRadarBack() }, t('Start again')));
-    if (!reg.exchange && tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => { const tg2 = CHK.target; call('closeCheck'); setTimeout(() => openCheck(tg2, EXCHANGES[0]), 60); } }, t('Try BSE instead')));
     chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => call('checkOpenBrowser') }, icon('ext'), t('Open in browser')));
     bar.replaceChildren(el('div', { class: 'cb-in' }, head, CHK.panForm ? panPanel() : null, checkStatus(), chips));
     if (keepFocus) { const n = document.getElementById(keepFocus); if (n) n.focus({ preventScroll: true }); }
@@ -1406,8 +1410,8 @@
       actions ? el('div', { class: 'al-acts' }, ...actions) : null);
     const group = (title, cls, xs, mk) => { if (!xs.length) return; card.append(el('h3', { class: 'al-h ' + (cls || ''), text: title })); for (const x of xs) card.append(mk(x)); };
     const checkBtn = (x, primary) => el('button', { type: 'button', class: 'btn sm ' + (primary ? 'primary' : 'soft'), onclick: () => checkFor(x.e.id) }, t('Check result'));
-    const said = (x) => x.r ? el('div', { class: 'al-said' }, el('span', { class: 'tiny muted', text: t('It said:') }), outcomeButtons(x.e.id, false)) : null;
-    group(t('Result today'), 'hot', today, x => el('div', null, row(x, [checkBtn(x, true)]), said(x)));
+    const said = (x) => x.r ? el('div', { class: 'al-said' }, outcomeButtons(x.e.id, false)) : null;
+    group(t('Result today'), 'hot', today, x => row(x, [checkBtn(x, true)]));
     group(t('Result is out: tell us what it said'), '', waiting, x => el('div', null, row(x, [checkBtn(x, false)]), said(x)));
     for (const d of [...later.keys()].sort()) group(t('Result on {d}', { d: relDay(d) === dday(d) ? dday(d) : relDay(d) + ', ' + dshort(d) }), '', later.get(d), x => row(x, null));
     group(t('Recently'), '', recent, x => row(x, [el('span', { class: 'tag ' + (x.res === 'none' ? '' : 'open-ok'), text: t(RESULT_TEXT[x.res]) }), x.res !== 'none' ? el('button', { type: 'button', class: 'icon-btn sm', 'aria-label': t('Share the good news'), onclick: () => shareAllottedCard(x.e) }, icon('share')) : null]));

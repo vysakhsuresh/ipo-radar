@@ -103,7 +103,8 @@ class AllotmentCheck(
         w.webChromeClient = object : WebChromeClient() {
             private var last = -1
             override fun onProgressChanged(view: WebView, p: Int) {
-                if (p / 20 != last / 20) { last = p; event("loading", progress = p) }
+                // a late 100% after onPageFinished must not put the header back to "Opening…"
+                if (p < 100 && p / 20 != last / 20) { last = p; event("loading", progress = p) }
             }
         }
         w.setDownloadListener { u, _, _, _, _ -> act.openExternalUrl(u) }
