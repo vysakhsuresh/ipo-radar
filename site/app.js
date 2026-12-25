@@ -1369,10 +1369,9 @@
 
   // ---- recording the result: one tap ----
   function outcomeButtons(id, inSheet) {
-    const e = journalFor(id), acc = e ? Number(e.accounts) || 1 : 1;
-    const cur = e ? resultOf(e) : null;
+    const e = journalFor(id), cur = e ? resultOf(e) : null;
     const b = (kind, label, cls) => el('button', { type: 'button', class: 'btn sm ' + (cls || ''), 'aria-pressed': cur === kind ? 'true' : 'false', onclick: () => recordOutcome(id, kind, inSheet) }, label);
-    return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', acc > 1 ? t('Some accounts') : t('Fewer shares'), ''), b('none', t('No shares'), ''));
+    return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', t('Got fewer'), ''), b('none', t('Got none'), ''));
   }
   function outcomeSheet(id) {
     const r = BYID.get(id); if (!r) return;
@@ -1437,7 +1436,7 @@
   function renderAllot() {
     const host = $('#screen-allot'); host.replaceChildren();
     host.append(el('div', { class: 'hello' }, el('h1', { text: t('Check allotment') }), el('p', { class: 'lede' }, t('After bidding closes, each IPO’s'), ' ', termBtn('registrar', t('registrar')), ' ', t('publishes who got shares. Find the right page here, for any IPO.'))));
-    const inp = el('input', { type: 'search', placeholder: t('Type an IPO name to find its registrar'), value: ALQ, 'aria-label': t('Search IPOs by name'), enterkeyhint: 'search' });
+    const inp = el('input', { type: 'search', placeholder: t('Type an IPO name'), value: ALQ, 'aria-label': t('Search IPOs by name'), enterkeyhint: 'search' });
     const res = el('div', { class: 'stack', id: 'allot-res' });
     const draw = () => {
       res.replaceChildren();
@@ -1464,7 +1463,7 @@
     }
     const regs = el('div', { class: 'list' });
     for (const g of REGISTRARS.filter(x => x.url).concat(EXCHANGES)) {
-      regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t('Works for most IPOs; asks for the application number too') : g.name })), icon('chev', 'chev')));
+      regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t('Works for most IPOs; asks for the application number too') : new URL(g.url).host })), icon('chev', 'chev')));
     }
     host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', null, t('Every registrar’s result page'))), el('p', { class: 'sec-sub' }, t('Each IPO uses one'), ' ', termBtn('registrar', t('registrar')), '. ', t('If you do not know which, search above or try BSE.')), regs));
     const hist = CHECKS.slice(0, 15);
@@ -1517,18 +1516,19 @@
     const ym = TODAY.slice(0, 7);
     const xs = JOURNAL.filter(e => { const d = allotOf(e) || e.at; return isIso(d) && d.slice(0, 7) === ym; });
     if (!xs.length) return null;
-    let expN = 0, expP = 0, gotN = 0, gotP = 0, open = 0, unknown = false;
+    let expN = 0, expP = 0, gotN = 0, gotP = 0, open = 0, unknown = false, priced = 0, unpriced = 0;
     for (const e of xs) {
       const acc = Number(e.accounts) || 1, x = e.exp || {};
       if (fin(x.p)) { expN += acc * x.p; if (fin(x.ev)) expP += acc * x.p * x.ev; } else unknown = true;
-      if (fin(e.allotted)) { gotN += e.allotted; const p = entryProfit(e); if (fin(p.profit)) gotP += p.profit; } else open++;
+      if (fin(e.allotted)) { gotN += e.allotted; const p = entryProfit(e); if (fin(p.profit)) { gotP += p.profit; priced++; } else if (e.allotted > 0) unpriced++; } else open++;
     }
     const mon = MON[L()][+ym.slice(5, 7) - 1];
-    const col2 = (title, p, sub) => el('div', { class: 'stat' }, el('div', { class: 'l', text: title }), el('div', { class: 'v num ' + (p >= 0 ? 'good' : 'bad'), text: inr(p, { plus: true }) }), el('div', { class: 'l', text: sub }));
+    // p === null: nothing to show yet (shares got, not listed), so no misleading ₹0
+    const col2 = (title, p, sub) => el('div', { class: 'stat' }, el('div', { class: 'l', text: title }), p === null ? el('div', { class: 'v', text: t('After listing') }) : el('div', { class: 'v num ' + (p >= 0 ? 'good' : 'bad'), text: inr(p, { plus: true }) }), el('div', { class: 'l', text: sub }));
     const card = el('div', { class: 'card stack' }, el('h2', { text: t('{m}: expected and what happened', { m: mon }) }),
       el('div', { class: 'journal-sum', style: 'grid-template-columns:1fr 1fr' },
         col2(t('Expected'), expP, expN < 0.95 ? t('less than one allotment') : t('about {n} allotments', { n: Math.round(expN) })),
-        col2(t('Actual so far'), gotP, gotN === 1 ? t('1 allotment') : t('{n} allotments', { n: gotN }))));
+        col2(t('Actual so far'), unpriced && !priced ? null : gotP, gotN === 1 ? t('1 allotment') : t('{n} allotments', { n: gotN }))));
     const parts = [t('{n} application(s) this month.', { n: xs.reduce((a, e) => a + (Number(e.accounts) || 1), 0) })];
     if (open) parts.push(t('{n} still waiting for a result.', { n: open }));
     if (unknown) parts.push(t('Some had no odds yet, so they are left out of “expected”.'));
@@ -2694,11 +2694,13 @@
     "Open {r}’s page": "{r} का पेज खोलें",
     "Or BSE’s page": "या BSE का पेज",
     "Back from their page? Tell us what it said:": "उनके पेज से लौट आए? बताएं उसमें क्या लिखा था:",
-    "Some accounts": "कुछ अकाउंट में",
-    "Fewer shares": "कम शेयर",
     "fewer than {n}": "{n} से कम",
     "Change": "बदलें",
     "Check again": "फिर से देखें",
+    "After listing": "लिस्टिंग के बाद",
+    "Type an IPO name": "IPO का नाम लिखें",
+    "Got none": "नहीं मिले",
+    "Got fewer": "कम मिले",
     "No shares": "शेयर नहीं मिले",
     "What did the result say?": "रिज़ल्ट में क्या लिखा था?",
     "No problem. We will keep it under “waiting”.": "कोई बात नहीं। इसे “इंतज़ार में” रखेंगे।",

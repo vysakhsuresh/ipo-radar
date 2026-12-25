@@ -470,14 +470,16 @@ footer.foot { color: var(--muted); font-size: .8125rem; text-align: center; padd
 .allot-card { gap: 10px; }
 .allot-card .al-h { font-size: .8125rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 6px; }
 .allot-card .al-h.hot { color: var(--crit); }
-.al-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.al-main { flex: 1 1 160px; min-width: 0; }
+.al-row { display: flex; align-items: center; gap: 10px; }
+.al-main { flex: 1 1 0; min-width: 0; }
+.al-acts .btn { white-space: nowrap; }
 .al-name { background: none; border: 0; padding: 0; text-align: left; color: var(--ink); font: inherit; font-weight: 700; line-height: 1.3; }
 .al-sub { font-size: .8125rem; color: var(--muted); }
 .al-acts { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .al-said { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
 .btn-row.outcome { gap: 6px; }
-.btn-row.outcome > .btn { flex: 0 0 auto; }
+.btn-row.outcome { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 360px; }
+.btn-row.outcome > .btn { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .btn.good-btn { color: var(--good); }
 .btn-row.outcome .btn[aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); }
 .tag.open-ok { background: var(--good-soft); color: var(--good); }
