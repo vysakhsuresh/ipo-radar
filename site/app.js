@@ -781,7 +781,7 @@
     const btns = el('div', { class: 'btn-row' });
     const tg = checkTarget(i.id);
     if (url && tg) btns.append(el('button', { type: 'button', class: 'btn primary', onclick: () => checkFor(i.id) }, icon('search'), t('Check on {r}', { r: (tg.reg && tg.reg.short) || reg.name || t('registrar') })));
-    if (tg) btns.append(el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[0]) }, t('Check on BSE')));
+    if (tg) btns.append(el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, exchOf(tg)) }, t('Check on {x}', { x: exchOf(tg).short })));
     sec.append(btns);
     if (!reg.name) sec.append(el('p', { class: 'tiny muted', text: t('Registrar not captured for this IPO; the exchange pages work for every issue.') }));
     return sec;
@@ -1084,9 +1084,11 @@
   // Every IPO listed on an exchange can also be checked on the exchange's own page.
   const EXCHANGES = [
     { key: 'bse', name: 'BSE (Bombay Stock Exchange)', short: 'BSE', url: 'https://www.bseindia.com/investors/appli_check.aspx', exchange: true,
-      form: { panPick: ['input[type=radio][value*=Equity i]'], pan: ['input[id*=txtpan i]', 'input[name*=txtpan i]'], ipo: ['select[id*=ssue i]', 'select[name*=ssue i]'] } },
+      // "Equity" (#rbRefNo) must be chosen before the issue list fills; the form asks for PAN and application number together
+      form: { ipoPick: ['#rbRefNo', 'input[type=radio][value=BB]'], pan: ['#panno', 'input[id*=pan i]'], ipo: ['#IssueName', 'select[id*=ssue i]', 'select[name*=ssue i]'] } },
     { key: 'nse', name: 'NSE (National Stock Exchange)', short: 'NSE', url: 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids', exchange: true,
-      form: { pan: ['input[id*=pan i]', 'input[name*=pan i]'], ipo: ['select[id*=ymbol i]', 'select[id*=ssue i]'] } },
+      // lists IPOs by trading symbol (ANJALILAB), so the check passes the symbol when we know it
+      form: { pan: ['#pan_no', 'input[id*=pan i]'], ipo: ['#ipo_bid_symbol', 'select[id*=ymbol i]'], scroll: true, bySymbol: true, robot: true } },
   ];
   function regOf(reg) {
     const name = reg && typeof reg === 'object' ? reg.name : reg;
@@ -1119,6 +1121,8 @@
       else if (!pick.checked) pick.click();
     }
     // 2. the IPO in the company list, only when exactly one entry matches well
+    const ipoPick = q(cfg.ipoPick);
+    if (ipoPick && !ipoPick.checked) ipoPick.click();   // e.g. BSE's "Equity", which loads the list
     let sel = q(cfg.ipo);
     if (!sel) sel = [...document.querySelectorAll('select')].find(s => s.options.length > 1 && /compan|issue|ipo|scrip/i.test(s.id + ' ' + s.name + ' ' + (s.options[0] ? s.options[0].text : '')));
     if (ipo && sel && sel.tagName === 'SELECT') {
@@ -1131,13 +1135,15 @@
         const got = norm(o.text).split(' ').filter(w => w.length > 1);
         if (!got.length || !want.length) continue;
         const common = want.filter(w => got.includes(w)).length;
-        const sc = common / Math.max(want.length, got.length);
+        // "Ecofuel Systems" and "ECO FUEL SYSTEMS" are the same name with a space moved
+        // an exchange symbol like ECOFUEL is the start of the squashed name "ecofuelsystems"
+        const sc = want.join('') === got.join('') ? 1 : got.length === 1 && got[0].length >= 5 && want.join('').startsWith(got[0]) ? 0.9 : common / Math.max(want.length, got.length);
         if (sc > bs) { second = bs; bs = sc; best = o; } else if (sc > second) second = sc;
       }
       if (best && bs >= 0.6 && bs - second >= 0.2) {
         out.ipoText = best.text.trim();
-        if (sel.value === best.value) out.ipo = 'already'; else { setVal(sel, best.value); out.ipo = 'selected'; }
-      } else out.ipo = out.options ? 'nomatch' : 'empty';
+        if (sel.value === best.value) out.ipo = 'already'; else { setVal(sel, best.value); out.ipo = 'selected'; if (cfg.scroll) sel.scrollIntoView({ block: 'center' }); }
+      } else out.ipo = out.options ? 'nomatch' : 'nolist';   // an empty list is usually still loading
     } else if (ipo && q(cfg.ipoCustom)) out.ipo = 'custom';
     // 3. the PAN itself
     if (pan) {
@@ -1207,8 +1213,11 @@
     const r = BYID.get(id), e = journalFor(id);
     if (!r && !e) return null;
     const i = r ? r.eff : null, rawReg = i ? i.registrar : (e && e.reg);
-    return { id, name: i ? i.name : e.name, reg: regOf(rawReg), regName: regKnownName(rawReg), allot: e ? allotOf(e) : (i ? timeline(i)[2].d : null) };
+    // the exchange it lists on: an NSE-only SME issue is not in BSE's list, and the other way round
+    const ex = String((i && i.exchange) || ''), exch = /nse/i.test(ex) && !/bse/i.test(ex) ? EXCHANGES[1] : EXCHANGES[0];
+    return { id, name: i ? i.name : e.name, symbol: (i && i.symbol) || null, reg: regOf(rawReg), regName: regKnownName(rawReg), exch, allot: e ? allotOf(e) : (i ? timeline(i)[2].d : null) };
   }
+  const exchOf = (tg) => (tg && tg.exch) || EXCHANGES[0];
 
   // ---- the check itself: in the app, the registrar's page under our header ----
   const CHK = { open: false, target: null, reg: null, state: 'idle', progress: 0, fill: null, panForm: false, online: true, canBack: false, lastH: 0 };
@@ -1218,16 +1227,16 @@
   }
   function openCheck(target, regOverride) {
     if (!target) return;
-    const reg = regOverride || target.reg || EXCHANGES[0];
+    const reg = regOverride || target.reg || exchOf(target);
     logCheck(target, reg);
     closeSheet();
     if (!has('openCheck')) { webCheckSheet(target, reg); return; }
-    Object.assign(CHK, { open: true, target, reg, state: 'loading', progress: 0, fill: null, online: !(STATUS && STATUS.online === false), canBack: false });
+    Object.assign(CHK, { open: true, target, reg, state: 'loading', progress: 0, fill: null, picked: false, online: !(STATUS && STATUS.online === false), canBack: false });
     CHK.panForm = !(STATUS && STATUS.pan_saved) && !load('pan_offer_done', false) ? 'offer' : false;
     const bar = $('#checkbar'); bar.hidden = false; document.body.style.overflow = 'hidden';
     renderCheckbar();
     const h = Math.ceil(bar.getBoundingClientRect().height); CHK.lastH = h;
-    call('openCheck', JSON.stringify({ url: reg.url, ipo: target.id ? target.name : '', fill: fillSource(reg), header: h, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
+    call('openCheck', JSON.stringify({ url: reg.url, ipo: target.id ? ((reg.form && reg.form.bySymbol && target.symbol) || target.name) : '', fill: fillSource(reg), header: h, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
     setTimeout(() => { const c = $('#cb-close'); if (c) c.focus({ preventScroll: true }); }, 50);
   }
   function checkFor(id) { const tg = checkTarget(id); if (tg) openCheck(tg); }
@@ -1246,7 +1255,12 @@
     if (!CHK.open) return;
     if (typeof ev.online === 'boolean') CHK.online = ev.online;
     if (typeof ev.can_back === 'boolean') CHK.canBack = ev.can_back;
-    if (ev.state === 'filled') CHK.fill = ev.fill || null;
+    if (ev.state === 'filled') {
+      CHK.fill = ev.fill || null;
+      // Skyline-style sites load a new page once the company is picked; it has no list, but the pick stands
+      if (CHK.fill && (CHK.fill.ipo === 'selected' || CHK.fill.ipo === 'already')) CHK.picked = true;
+      else if (CHK.fill && CHK.fill.ipo === 'nolist' && CHK.picked) CHK.fill.ipo = 'already';
+    }
     else if (ev.state === 'loading') {
       if (fin(ev.progress) && ev.progress >= 100 && CHK.state !== 'loading') return;   // a late progress tick after the page finished
       if (CHK.state !== 'loading') CHK.fill = null; CHK.state = 'loading'; if (fin(ev.progress)) CHK.progress = ev.progress;
@@ -1283,14 +1297,14 @@
       else if (ipo === 'nomatch' || ipo === 'empty') {
         const later = tg.allot && tg.allot >= TODAY;
         steps.append(stepLine(false, later ? t('Not in their list yet. It usually appears by the evening of {d}.', { d: relDay(tg.allot) }) : t('Not in their list.'), 'warn'));
-        if (!reg.exchange) steps.append(el('button', { type: 'button', class: 'linkish', onclick: () => { const tg2 = CHK.target; call('closeCheck'); setTimeout(() => openCheck(tg2, EXCHANGES[0]), 60); } }, t('Try BSE instead')));
+        if (!reg.exchange) steps.append(el('button', { type: 'button', class: 'linkish', onclick: () => { const tg2 = CHK.target; call('closeCheck'); setTimeout(() => openCheck(tg2, exchOf(tg2)), 60); } }, t('Try {x} instead', { x: exchOf(CHK.target).short })));
       } else steps.append(stepLine(false, t('Pick {n} from their list', { n: tg.name })));
     }
     const pan = f ? f.pan : null;
     if (pan === 'filled') steps.append(stepLine(true, t('PAN filled')));
     else if (STATUS && STATUS.pan_saved) steps.append(stepLine(false, t('Choose PAN, then type it')));
     else steps.append(stepLine(false, t('Choose PAN and type yours')));
-    steps.append(stepLine(false, t('Type the code in the picture, then Submit'), 'now'));
+    steps.append(stepLine(false, reg.form && reg.form.robot ? t('Tap Submit; if it asks, show you are not a robot') : t('Type the code in the picture, then Submit'), 'now'));
     out.append(steps);
     return out;
   }
@@ -1350,7 +1364,7 @@
   // ---- outside the app (a browser): the steps, the link and the result buttons ----
   function webCheckSheet(target, reg) {
     const body = [];
-    body.push(el('p', null, reg.exchange ? t('We do not know which firm handles this IPO’s shares, so this uses the BSE page, which works for most IPOs.') : el('span', null, termBtn('registrar', reg.short), ' ', t('runs this IPO’s share lottery and publishes the result on its website.'))));
+    body.push(el('p', null, reg.exchange ? t('We do not know which firm handles this IPO’s shares, so this uses the {x} page, where it is listed.', { x: reg.short }) : el('span', null, termBtn('registrar', reg.short), ' ', t('runs this IPO’s share lottery and publishes the result on its website.'))));
     const steps = el('ol', { class: 'steps' },
       el('li', null, t('Open the page below.')),
       target.id ? el('li', null, t('Pick {n} in the company list.', { n: target.name }), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => copyName(target.name) }, t('Copy name'))) : el('li', null, t('Pick your IPO in the company list.')),
@@ -1358,7 +1372,7 @@
       el('li', null, t('Type the'), ' ', termBtn('captcha', t('code in the picture')), ', ', t('then Submit.')));
     body.push(steps);
     body.push(el('div', { class: 'btn-row' }, el('a', { class: 'btn primary', href: reg.url, target: '_blank', rel: 'noopener' }, icon('ext'), t('Open {r}’s page', { r: reg.short })),
-      !reg.exchange ? el('a', { class: 'btn', href: EXCHANGES[0].url, target: '_blank', rel: 'noopener' }, t('Or BSE’s page')) : null));
+      !reg.exchange ? el('a', { class: 'btn', href: exchOf(target).url, target: '_blank', rel: 'noopener' }, t('Or {x}’s page', { x: exchOf(target).short })) : null));
     if (target.id && BYID.has(target.id)) body.push(el('div', { class: 'divider' }), el('p', { class: 'small', text: t('Back from their page? Tell us what it said:') }), outcomeButtons(target.id, true));
     openSheet(target.id ? target.name : reg.name, body);
   }
@@ -1445,7 +1459,7 @@
       const list = el('div', { class: 'list' });
       for (const r of hits) {
         const tg = checkTarget(r.ipo.id);
-        list.append(el('div', { class: 'list-row' }, el('div', { class: 'grow' }, el('div', { class: 't', text: r.eff.name }), el('div', { class: 's', text: (tg.reg ? t('Registrar: {r}', { r: tg.reg.short }) : t('Registrar not known: use BSE')) + (tg.allot ? ' · ' + (tg.allot <= TODAY ? t('result out {d}', { d: dshort(tg.allot) }) : t('result on {d}', { d: dshort(tg.allot) })) : '') })),
+        list.append(el('div', { class: 'list-row' }, el('div', { class: 'grow' }, el('div', { class: 't', text: r.eff.name }), el('div', { class: 's', text: (tg.reg ? t('Registrar: {r}', { r: tg.reg.short }) : t('Registrar not known: use {x}', { x: tg.exch.short })) + (tg.allot ? ' · ' + (tg.allot <= TODAY ? t('result out {d}', { d: dshort(tg.allot) }) : t('result on {d}', { d: dshort(tg.allot) })) : '') })),
           el('button', { type: 'button', class: 'btn sm soft', onclick: () => openCheck(tg) }, t('Check'))));
       }
       res.append(list);
@@ -1464,7 +1478,7 @@
     for (const g of REGISTRARS.filter(x => x.url).concat(EXCHANGES)) {
       regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t('Works for most IPOs; asks for the application number too') : new URL(g.url).host })), icon('chev', 'chev')));
     }
-    host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', null, t('Every registrar’s result page'))), el('p', { class: 'sec-sub' }, t('Each IPO uses one'), ' ', termBtn('registrar', t('registrar')), '. ', t('If you do not know which, search above or try BSE.')), regs));
+    host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', null, t('Every registrar’s result page'))), el('p', { class: 'sec-sub' }, t('Each IPO uses one'), ' ', termBtn('registrar', t('registrar')), '. ', t('If you do not know which, search above or try the exchange it is listed on.')), regs));
     const hist = CHECKS.slice(0, 15);
     if (hist.length) {
       const hl = el('div', { class: 'list' });
@@ -1500,12 +1514,12 @@
     const al = tg.allot;
     const when = !al ? t('a day after bidding closes.') : daysTo(al) < 0 ? t('on {d}.', { d: dshort(al) }) : relDay(al) === dday(al) ? t('on {d}.', { d: dday(al) }) : relDay(al) + '.';
     sec.append(el('p', { class: 'small ink2' },
-      ...(tg.reg ? [termBtn('registrar', tg.reg.short), ' ', t('runs the share lottery for this IPO and publishes the result')] : [t('We do not know this IPO’s'), ' ', termBtn('registrar', t('registrar')), t(', so the check opens BSE’s page, which works for most IPOs. The result comes out')]),
+      ...(tg.reg ? [termBtn('registrar', tg.reg.short), ' ', t('runs the share lottery for this IPO and publishes the result')] : [t('We do not know this IPO’s'), ' ', termBtn('registrar', t('registrar')), t(', so the check opens {x}’s page, where it is listed. The result comes out', { x: tg.exch.short })]),
       ' ', when));
     if (res) sec.append(note(res === 'none' ? 'info' : 'good', t('You recorded: {r}.', { r: t(RESULT_TEXT[res]) }), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => journalSheet(i.id) }, t('Change'))));
     sec.append(el('div', { class: 'btn-row' },
       el('button', { type: 'button', class: 'btn' + (res ? '' : ' primary'), onclick: () => checkFor(i.id) }, icon('search'), res ? t('Check again') : t('Check if you got shares')),
-      tg.reg ? el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[0]) }, t('Check on BSE')) : el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[1]) }, t('Check on NSE'))));
+      el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, tg.reg ? tg.exch : (tg.exch === EXCHANGES[0] ? EXCHANGES[1] : EXCHANGES[0])) }, t('Check on {x}', { x: (tg.reg ? tg.exch : (tg.exch === EXCHANGES[0] ? EXCHANGES[1] : EXCHANGES[0])).short }))));
     if (!res && (!al || al <= TODAY) && r.st !== 'open') sec.append(el('div', { class: 'al-said' }, el('span', { class: 'tiny muted', text: t('Already checked? It said:') }), outcomeButtons(i.id, false)));
     return sec;
   }
@@ -2657,7 +2671,6 @@
     "IPO picked": "IPO चुन लिया",
     "Not in their list yet. It usually appears by the evening of {d}.": "अभी उनकी सूची में नहीं है। आमतौर पर {d} शाम तक आ जाता है।",
     "Not in their list.": "उनकी सूची में नहीं है।",
-    "Try BSE instead": "इसके बजाय BSE पर देखें",
     "Pick {n} from their list": "उनकी सूची से {n} चुनें",
     "PAN filled": "PAN भर दिया",
     "Choose PAN, then type it": "PAN चुनें, फिर टाइप करें",
@@ -2703,6 +2716,12 @@
     "Change": "बदलें",
     "Check again": "फिर से देखें",
     "After listing": "लिस्टिंग के बाद",
+    "Tap Submit; if it asks, show you are not a robot": "Submit दबाएं; पूछे तो दिखाएं कि आप रोबोट नहीं हैं",
+    "Check on {x}": "{x} पर देखें",
+    "Try {x} instead": "इसके बजाय {x} पर देखें",
+    "Or {x}’s page": "या {x} का पेज",
+    "We do not know which firm handles this IPO’s shares, so this uses the {x} page, where it is listed.": "हमें नहीं पता कि इस IPO के शेयर कौन सी फ़र्म संभालती है, इसलिए यह {x} का पेज खोलता है, जहां यह लिस्ट है।",
+    ", so the check opens {x}’s page, where it is listed. The result comes out": " नहीं पता, इसलिए जांच {x} का पेज खोलती है, जहां यह लिस्ट है। रिज़ल्ट आता है",
     "Remind me on the evening of result day?": "रिज़ल्ट वाले दिन शाम को याद दिलाएं?",
     "Remind me": "याद दिलाएं",
     "Done. We will remind you on result day.": "हो गया। रिज़ल्ट वाले दिन याद दिलाएंगे।",
@@ -2740,7 +2759,7 @@
     "Search IPOs by name": "नाम से IPO खोजें",
     "“{q}” is not in our list. Its registrar is named in the IPO’s offer papers; the pages below cover almost every IPO, and BSE’s page works for most.": "“{q}” हमारी सूची में नहीं है। इसका रजिस्ट्रार IPO के ऑफ़र दस्तावेज़ में लिखा होता है; नीचे के पेज लगभग हर IPO को कवर करते हैं, और BSE का पेज ज़्यादातर के लिए चलता है।",
     "Registrar: {r}": "रजिस्ट्रार: {r}",
-    "Registrar not known: use BSE": "रजिस्ट्रार पता नहीं: BSE इस्तेमाल करें",
+    "Registrar not known: use {x}": "रजिस्ट्रार पता नहीं: {x} इस्तेमाल करें",
     "result out {d}": "रिज़ल्ट {d} को आया",
     "result on {d}": "रिज़ल्ट {d} को",
     "Check": "देखें",
@@ -2751,7 +2770,7 @@
     "Works for most IPOs; asks for the application number too": "ज़्यादातर IPO के लिए चलता है; आवेदन नंबर भी मांगता है",
     "Every registrar’s result page": "हर रजिस्ट्रार का रिज़ल्ट पेज",
     "Each IPO uses one": "हर IPO का एक",
-    "If you do not know which, search above or try BSE.": "पता न हो कि कौन सा, तो ऊपर खोजें या BSE आज़माएं।",
+    "If you do not know which, search above or try the exchange it is listed on.": "पता न हो कि कौन सा, तो ऊपर खोजें या जिस एक्सचेंज पर लिस्ट है वहां देखें।",
     "Your recent checks": "आपकी हाल की जांचें",
     "Clear": "मिटाएं",
     "IPO Radar never looks up your result itself: registrars ask for a code in a picture so that only people can. We open the right page, fill what we can, and you type the code.": "IPO Radar आपका रिज़ल्ट खुद कभी नहीं देखता: रजिस्ट्रार तस्वीर वाला कोड मांगते हैं ताकि सिर्फ़ इंसान देख सकें। हम सही पेज खोलते हैं, जो भर सकते हैं भरते हैं, और कोड आप टाइप करते हैं।",
