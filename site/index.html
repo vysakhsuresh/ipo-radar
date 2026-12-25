@@ -478,7 +478,8 @@ footer.foot { color: var(--muted); font-size: .8125rem; text-align: center; padd
 .al-said { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
 .btn-row.outcome { gap: 6px; }
 .btn-row.outcome > .btn { flex: 0 0 auto; }
-.btn.good-btn { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.btn.good-btn { color: var(--good); }
+.btn-row.outcome .btn[aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); }
 .tag.open-ok { background: var(--good-soft); color: var(--good); }
 .icon-btn.sm { width: 36px; height: 36px; }
 .icon-btn.sm svg { width: 18px; height: 18px; }
@@ -503,7 +504,7 @@ ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: var(--
 .cb-step.now { color: var(--ink); font-weight: 700; }
 .cb-step.now .cb-dot { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .cb-step.warn { color: var(--warn); }
-.cb-chips { padding-bottom: 2px; }
+.cb-chips { padding-bottom: 2px; flex-wrap: wrap; overflow: visible; row-gap: 8px; }
 .cb-pan { display: grid; gap: 8px; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
 .cb-pan input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--hair-2); border-radius: 12px; background: var(--surface); font-size: 1.0625rem; letter-spacing: .12em; font-family: var(--num); text-transform: uppercase; }
 .cb-pan input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }

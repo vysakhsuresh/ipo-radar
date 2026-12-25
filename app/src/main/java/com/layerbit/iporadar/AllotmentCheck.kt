@@ -2,8 +2,10 @@ package com.layerbit.iporadar
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -46,6 +48,17 @@ class AllotmentCheck(
     private var headerPx = 0
     private var finishedOnce = false
     private val ui = Handler(Looper.getMainLooper())
+    private var failed = false
+
+    /** A failed main-frame load: hide WebView's own error page; the header says what happened in plain words. */
+    private fun fail(view: WebView, detail: String?) {
+        failed = true
+        cancelFills()
+        ui.removeCallbacks(slow)
+        view.visibility = View.INVISIBLE
+        event("error", detail = detail)
+    }
+
     private val slow = Runnable { if (web != null && !finishedOnce) event("slow") }
     private val fillRetries = ArrayList<Runnable>()
 
@@ -85,32 +98,38 @@ class AllotmentCheck(
                 act.openExternalUrl(request.url.toString())
                 return true
             }
-            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { cancelFills(); event("loading", url = url) }
+            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                failed = false; view.visibility = View.VISIBLE
+                cancelFills(); event("loading", url = url)
+            }
             override fun onPageFinished(view: WebView, url: String) {
                 if (web !== view) return
                 finishedOnce = true
                 ui.removeCallbacks(slow)
+                // WebView calls this after a failed load too: keep the error, skip the fill
+                if (failed) return
                 event("loaded", url = url)
                 scheduleFills()
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) event("error", detail = error.description?.toString())
+                if (request.isForMainFrame) fail(view, error.description?.toString())
             }
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, resp: WebResourceResponse) {
-                if (request.isForMainFrame && resp.statusCode >= 500) event("error", detail = "HTTP ${resp.statusCode}")
+                if (request.isForMainFrame && resp.statusCode >= 500) fail(view, "HTTP ${resp.statusCode}")
             }
         }
         w.webChromeClient = object : WebChromeClient() {
             private var last = -1
             override fun onProgressChanged(view: WebView, p: Int) {
                 // a late 100% after onPageFinished must not put the header back to "Opening…"
-                if (p < 100 && p / 20 != last / 20) { last = p; event("loading", progress = p) }
+                if (!failed && p < 100 && p / 20 != last / 20) { last = p; event("loading", progress = p) }
             }
         }
         w.setDownloadListener { u, _, _, _, _ -> act.openExternalUrl(u) }
 
         val b = FrameLayout(act)
-        b.setBackgroundColor(0xFFFFFFFF.toInt())
+        // the page's own background colour, so dark mode does not flash white and a failed load is not a white void
+        b.setBackgroundColor(runCatching { Color.parseColor(o.optString("bg")) }.getOrDefault(0xFFFFFFFF.toInt()))
         b.addView(w, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { topMargin = headerPx })
         swipe.isEnabled = false

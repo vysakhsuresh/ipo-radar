@@ -699,8 +699,10 @@
       st !== 'listed' ? el('button', { type: 'button', class: 'btn star', 'aria-pressed': on ? 'true' : 'false', onclick: () => { toggleWatch(i.id); renderIpo(); } }, icon('star'), on ? t('Watching') : t('Watch')) : null,
       el('button', { type: 'button', class: 'btn', onclick: () => shareIpoCard(r) }, icon('share'), t('Share')),
       (st === 'open' || st === 'closed' || inCheckWindow(r)) ? el('button', { type: 'button', class: 'btn', 'aria-pressed': journalFor(i.id) ? 'true' : 'false', onclick: () => (journalFor(i.id) ? journalSheet(i.id) : markApplied(i.id)) }, icon(journalFor(i.id) ? 'check' : 'wallet'), journalFor(i.id) ? t('I applied') + ' ✓' : t('I applied')) : null));
+    const resultOut = inCheckWindow(r) && st !== 'open' && (!checkTarget(i.id).allot || checkTarget(i.id).allot <= TODAY);
+    if (resultOut) host.append(allotPanel(r));
     host.append(hero);
-    if (inCheckWindow(r)) host.append(allotPanel(r));
+    if (inCheckWindow(r) && !resultOut) host.append(allotPanel(r));
     // cautions
     const cautions = [];
     if (D.params && D.params.status !== 'calibrated' && st !== 'listed' && s && fin(s.p_up)) cautions.push(note('info', t('The chance figures are first estimates: the model is still on its starting weights until it has enough past listings to check itself against.'), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => go('proof') }, t('Why?'))));
@@ -1226,7 +1228,7 @@
     const bar = $('#checkbar'); bar.hidden = false; document.body.style.overflow = 'hidden';
     renderCheckbar();
     const h = Math.ceil(bar.getBoundingClientRect().height); CHK.lastH = h;
-    call('openCheck', JSON.stringify({ url: reg.url, ipo: target.id ? target.name : '', fill: fillSource(reg), header: h }));
+    call('openCheck', JSON.stringify({ url: reg.url, ipo: target.id ? target.name : '', fill: fillSource(reg), header: h, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
     setTimeout(() => { const c = $('#cb-close'); if (c) c.focus({ preventScroll: true }); }, 50);
   }
   function checkFor(id) { const tg = checkTarget(id); if (tg) openCheck(tg); }
@@ -1364,7 +1366,8 @@
   // ---- recording the result: one tap ----
   function outcomeButtons(id, inSheet) {
     const e = journalFor(id), acc = e ? Number(e.accounts) || 1 : 1;
-    const b = (kind, label, cls) => el('button', { type: 'button', class: 'btn sm ' + (cls || ''), onclick: () => recordOutcome(id, kind, inSheet) }, label);
+    const cur = e ? resultOf(e) : null;
+    const b = (kind, label, cls) => el('button', { type: 'button', class: 'btn sm ' + (cls || ''), 'aria-pressed': cur === kind ? 'true' : 'false', onclick: () => recordOutcome(id, kind, inSheet) }, label);
     return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', acc > 1 ? t('Some accounts') : t('Some'), ''), b('none', t('No shares'), ''));
   }
   function outcomeSheet(id) {
@@ -1434,7 +1437,7 @@
       const list = el('div', { class: 'list' });
       for (const r of hits) {
         const tg = checkTarget(r.ipo.id);
-        list.append(el('div', { class: 'list-row' }, el('div', { class: 'grow' }, el('div', { class: 't', text: r.eff.name }), el('div', { class: 's', text: (tg.reg ? t('Registrar: {r}', { r: tg.reg.short }) : t('Registrar not known: use BSE')) + (tg.allot ? ' · ' + t('result {d}', { d: dshort(tg.allot) }) : '') })),
+        list.append(el('div', { class: 'list-row' }, el('div', { class: 'grow' }, el('div', { class: 't', text: r.eff.name }), el('div', { class: 's', text: (tg.reg ? t('Registrar: {r}', { r: tg.reg.short }) : t('Registrar not known: use BSE')) + (tg.allot ? ' · ' + (tg.allot <= TODAY ? t('result out {d}', { d: dshort(tg.allot) }) : t('result on {d}', { d: dshort(tg.allot) })) : '') })),
           el('button', { type: 'button', class: 'btn sm soft', onclick: () => openCheck(tg) }, t('Check'))));
       }
       res.append(list);
