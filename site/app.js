@@ -999,20 +999,21 @@
     const inv = e.price * sh / acc;
     return { profit: S.netProfitOnSale(inv, inv * sell / e.price, COSTS).net * acc, known: true, est: !fin(e.sell) };
   }
-  function journalSheet(id) {
+  function journalSheet(id, askShares) {
     const r = BYID.get(id); if (!r) return;
     const i = r.eff, cur = journalFor(id) || newEntry(id);
     const draft = Object.assign({}, cur);
-    const allotBox = el('div');
+    const allotBox = el('div', { class: 'stack' });
     const drawAllot = () => {
       allotBox.replaceChildren();
       const al = allotOf(draft);
       if (r.st === 'open' || r.st === 'upcoming' || (al && al > TODAY && !fin(draft.allotted))) { allotBox.append(el('p', { class: 'small muted', text: al ? t('The result comes out {d}. Come back then to record whether you got shares.', { d: relDay(al) === dday(al) ? t('on {d}', { d: dday(al) }) : relDay(al) }) : t('Come back after the allotment result to record whether you got shares.') })); return; }
       const per = (Number(draft.lot) || 0) * (Number(draft.minLots) || 1);
-      const shares = el('input', { type: 'number', inputmode: 'numeric', min: 0, step: 1, value: fin(draft.shares) ? String(draft.shares) : (fin(draft.allotted) && per ? String(draft.allotted * per) : ''), placeholder: per ? String(per) : '' });
+      const shares = el('input', { type: 'number', inputmode: 'numeric', min: 0, step: 1, value: fin(draft.shares) ? String(draft.shares) : (fin(draft.allotted) && per && !draft.partial ? String(draft.allotted * per) : ''), placeholder: per ? (draft.partial ? t('fewer than {n}', { n: per * (Number(draft.accounts) || 1) }) : String(per)) : '' });
       shares.addEventListener('input', () => { draft.shares = shares.value === '' ? null : Math.max(0, Math.round(Number(shares.value) || 0)); });
       allotBox.append(el('div', { class: 'field' }, t('How many accounts got shares?'), stepper(fin(draft.allotted) ? draft.allotted : 0, 0, draft.accounts, v => { draft.allotted = v; draft.result_at = draft.result_at || TODAY; if (per) { draft.shares = v * per; shares.value = String(draft.shares); } }, t('Accounts that got shares'))));
       allotBox.append(el('label', { class: 'field' }, t('Shares you got in all'), shares, per ? el('span', { class: 'hint', text: t('One lot here is {n} shares.', { n: per }) }) : null));
+      if (askShares) { askShares = false; setTimeout(() => shares.focus(), 320); }
       const sell = el('input', { type: 'number', inputmode: 'decimal', step: 'any', value: fin(draft.sell) ? String(draft.sell) : '', placeholder: i.listing && fin(i.listing.close) ? t('listing close ₹{c}', { c: i.listing.close }) : '₹' });
       sell.addEventListener('input', () => { draft.sell = sell.value === '' ? null : Number(sell.value); });
       allotBox.append(el('label', { class: 'field' }, t('Price you sold at (per share)'), sell, el('span', { class: 'hint', text: t('Leave empty to use the listing-day close.') })));
@@ -1158,6 +1159,8 @@
     if (e.allotted <= 0) return 'none';
     const full = (Number(e.accounts) || 1) * lotShares(e);
     if (e.allotted < (Number(e.accounts) || 1) || (fin(e.shares) && full && e.shares < full)) return 'some';
+    // "Some" with one account: fewer shares than applied for, count not typed yet
+    if (e.partial && !(fin(e.shares) && full && e.shares >= full)) return 'some';
     return 'all';
   }
   const RESULT_TEXT = { all: 'Got shares', some: 'Got some shares', none: 'No shares this time' };
@@ -1369,7 +1372,7 @@
     const e = journalFor(id), acc = e ? Number(e.accounts) || 1 : 1;
     const cur = e ? resultOf(e) : null;
     const b = (kind, label, cls) => el('button', { type: 'button', class: 'btn sm ' + (cls || ''), 'aria-pressed': cur === kind ? 'true' : 'false', onclick: () => recordOutcome(id, kind, inSheet) }, label);
-    return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', acc > 1 ? t('Some accounts') : t('Some'), ''), b('none', t('No shares'), ''));
+    return el('div', { class: 'btn-row outcome' }, b('all', t('Got shares'), 'good-btn'), b('some', acc > 1 ? t('Some accounts') : t('Fewer shares'), ''), b('none', t('No shares'), ''));
   }
   function outcomeSheet(id) {
     const r = BYID.get(id); if (!r) return;
@@ -1380,7 +1383,13 @@
     if (!e) { e = newEntry(id); if (!e) return; JOURNAL.unshift(e); }
     const acc = Number(e.accounts) || 1;
     if (inSheet) closeSheet();
-    if (kind === 'some') { if (!fin(e.allotted)) { e.allotted = Math.max(1, acc - 1); e.shares = e.allotted * lotShares(e); } e.result_at = TODAY; saveJournal(); journalSheet(id); return; }
+    if (kind === 'some') {
+      if (!fin(e.allotted) || e.allotted >= acc) e.allotted = Math.max(1, acc - 1);
+      if (acc === 1) e.shares = null;   // the sheet asks how many
+      else e.shares = e.allotted * lotShares(e);
+      e.partial = true; e.result_at = TODAY; saveJournal(); journalSheet(id, true); return;
+    }
+    delete e.partial;
     e.allotted = kind === 'all' ? acc : 0; e.shares = kind === 'all' ? acc * lotShares(e) : 0; e.result_at = TODAY;
     saveJournal();
     if (kind === 'all') celebrate(e); else toast(t('Recorded. Your blocked money is released within a day or two.'));
@@ -1495,9 +1504,9 @@
     sec.append(el('p', { class: 'small ink2' },
       ...(tg.reg ? [termBtn('registrar', tg.reg.short), ' ', t('runs the share lottery for this IPO and publishes the result')] : [t('We do not know this IPO’s'), ' ', termBtn('registrar', t('registrar')), t(', so the check opens BSE’s page, which works for most IPOs. The result comes out')]),
       ' ', when));
-    if (res) sec.append(note(res === 'none' ? 'info' : 'good', t('You recorded: {r}.', { r: t(RESULT_TEXT[res]) })));
+    if (res) sec.append(note(res === 'none' ? 'info' : 'good', t('You recorded: {r}.', { r: t(RESULT_TEXT[res]) }), ' ', el('button', { type: 'button', class: 'linkish', onclick: () => journalSheet(i.id) }, t('Change'))));
     sec.append(el('div', { class: 'btn-row' },
-      el('button', { type: 'button', class: 'btn primary', onclick: () => checkFor(i.id) }, icon('search'), t('Check if you got shares')),
+      el('button', { type: 'button', class: 'btn' + (res ? '' : ' primary'), onclick: () => checkFor(i.id) }, icon('search'), res ? t('Check again') : t('Check if you got shares')),
       tg.reg ? el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[0]) }, t('Check on BSE')) : el('button', { type: 'button', class: 'btn', onclick: () => openCheck(tg, EXCHANGES[1]) }, t('Check on NSE'))));
     if (!res && (!al || al <= TODAY) && r.st !== 'open') sec.append(el('div', { class: 'al-said' }, el('span', { class: 'tiny muted', text: t('Already checked? It said:') }), outcomeButtons(i.id, false)));
     return sec;
@@ -2623,7 +2632,166 @@
     "So you can check if you got shares": "ताकि आप देख सकें कि शेयर मिले या नहीं",
     "The day before and on the day": "एक दिन पहले और उसी दिन",
     "Label changes": "लेबल में बदलाव",
-    "When a watched IPO moves, say from Leaning yes to Avoid": "जब वॉचलिस्ट वाला IPO बदले, जैसे शायद हाँ से बचें"
+    "When a watched IPO moves, say from Leaning yes to Avoid": "जब वॉचलिस्ट वाला IPO बदले, जैसे शायद हाँ से बचें",
+    // allotment check
+    "Tap to check if you got shares": "शेयर मिले या नहीं, देखने के लिए टैप करें",
+    "The result comes out {d}. Come back then to record whether you got shares.": "रिज़ल्ट {d} आएगा। तब लौटकर दर्ज करें कि शेयर मिले या नहीं।",
+    "on {d}": "{d} को",
+    "Shares you got in all": "कुल कितने शेयर मिले",
+    "One lot here is {n} shares.": "यहां एक लॉट {n} शेयर का है।",
+    "I did not apply": "मैंने अप्लाई नहीं किया",
+    "Marked. Tap again to change accounts.": "दर्ज हो गया। अकाउंट बदलने के लिए फिर टैप करें।",
+    "Marked. Reminder on {d} evening.": "दर्ज हो गया। {d} शाम को याद दिलाएंगे।",
+    "Copied “{n}”": "“{n}” कॉपी हो गया",
+    "Try again": "फिर कोशिश करें",
+    "open it in your browser": "इसे अपने ब्राउज़र में खोलें",
+    "You are offline. Connect to the internet, then": "आप ऑफ़लाइन हैं। इंटरनेट से जुड़ें, फिर",
+    "{r}’s page did not open. It is often busy on result day.": "{r} का पेज नहीं खुला। रिज़ल्ट के दिन यह अक्सर व्यस्त रहता है।",
+    "Opening {r}’s page… {p}%": "{r} का पेज खुल रहा है… {p}%",
+    "{r}’s page is slow right now. Wait a little, or": "{r} का पेज अभी धीमा है। थोड़ा रुकें, या",
+    "IPO picked": "IPO चुन लिया",
+    "Not in their list yet. It usually appears by the evening of {d}.": "अभी उनकी सूची में नहीं है। आमतौर पर {d} शाम तक आ जाता है।",
+    "Not in their list.": "उनकी सूची में नहीं है।",
+    "Try BSE instead": "इसके बजाय BSE पर देखें",
+    "Pick {n} from their list": "उनकी सूची से {n} चुनें",
+    "PAN filled": "PAN भर दिया",
+    "Choose PAN, then type it": "PAN चुनें, फिर टाइप करें",
+    "Choose PAN and type yours": "PAN चुनें और अपना टाइप करें",
+    "Type the code in the picture, then Submit": "तस्वीर वाला कोड टाइप करें, फिर Submit दबाएं",
+    "Your PAN ({h}) is saved on this phone, encrypted, and typed in for you. It is never sent to us.": "आपका PAN ({h}) इसी फ़ोन पर एन्क्रिप्ट होकर सेव है और आपके लिए भर दिया जाता है। यह हमें कभी नहीं भेजा जाता।",
+    "Your PAN is forgotten": "आपका PAN हटा दिया गया",
+    "Forget my PAN": "मेरा PAN भूल जाएं",
+    "Done": "हो गया",
+    "Type your": "हर बार आपका",
+    "for you every time?": "हम भर दें?",
+    "Remember my PAN": "मेरा PAN याद रखें",
+    "Not now": "अभी नहीं",
+    "A PAN has 5 letters, 4 numbers and 1 letter, like ABCDE1234F.": "PAN में 5 अक्षर, 4 अंक और 1 अक्षर होते हैं, जैसे ABCDE1234F।",
+    "Could not save it on this phone.": "इस फ़ोन पर सेव नहीं हो सका।",
+    "Saved. Your PAN will be filled in for you.": "सेव हो गया। आपका PAN आपके लिए भर दिया जाएगा।",
+    "Your": "आपका",
+    "(on your PAN card)": "(आपके PAN कार्ड पर)",
+    "Remember my PAN on this phone": "इस फ़ोन पर मेरा PAN याद रखें",
+    "Kept encrypted on this phone only. Never sent to us. Forget it any time.": "सिर्फ़ इसी फ़ोन पर एन्क्रिप्ट होकर रहता है। हमें कभी नहीं भेजा जाता। कभी भी हटा सकते हैं।",
+    "Allotment results": "अलॉटमेंट रिज़ल्ट",
+    "Close": "बंद करें",
+    "Shortcuts": "शॉर्टकट",
+    "Copy name": "नाम कॉपी करें",
+    "PAN {h}": "PAN {h}",
+    "Fill my PAN for me": "मेरा PAN भर दें",
+    "Start again": "फिर से शुरू करें",
+    "Open in browser": "ब्राउज़र में खोलें",
+    "We do not know which firm handles this IPO’s shares, so this uses the BSE page, which works for most IPOs.": "हमें नहीं पता कि इस IPO के शेयर कौन सी फ़र्म संभालती है, इसलिए यह BSE का पेज खोलता है, जो ज़्यादातर IPO के लिए चलता है।",
+    "runs this IPO’s share lottery and publishes the result on its website.": "इस IPO की शेयर लॉटरी करता है और रिज़ल्ट अपनी वेबसाइट पर डालता है।",
+    "Open the page below.": "नीचे वाला पेज खोलें।",
+    "Pick {n} in the company list.": "कंपनी की सूची में {n} चुनें।",
+    "Pick your IPO in the company list.": "कंपनी की सूची में अपना IPO चुनें।",
+    "Choose": "चुनें",
+    "and type yours.": "और अपना टाइप करें।",
+    "Type the": "टाइप करें",
+    "code in the picture": "तस्वीर वाला कोड",
+    "then Submit.": "फिर Submit दबाएं।",
+    "Open {r}’s page": "{r} का पेज खोलें",
+    "Or BSE’s page": "या BSE का पेज",
+    "Back from their page? Tell us what it said:": "उनके पेज से लौट आए? बताएं उसमें क्या लिखा था:",
+    "Some accounts": "कुछ अकाउंट में",
+    "Fewer shares": "कम शेयर",
+    "fewer than {n}": "{n} से कम",
+    "Change": "बदलें",
+    "Check again": "फिर से देखें",
+    "No shares": "शेयर नहीं मिले",
+    "What did the result say?": "रिज़ल्ट में क्या लिखा था?",
+    "No problem. We will keep it under “waiting”.": "कोई बात नहीं। इसे “इंतज़ार में” रखेंगे।",
+    "It is not out yet": "अभी नहीं आया",
+    "Recorded. Your blocked money is released within a day or two.": "दर्ज हो गया। आपका ब्लॉक पैसा एक-दो दिन में छूट जाएगा।",
+    "Congratulations!": "बधाई हो!",
+    "You got shares in {n}.": "आपको {n} में शेयर मिले।",
+    "They reach your": "ये आपके",
+    "demat account": "डीमैट अकाउंट",
+    "before listing day; most people sell them on that day.": "में लिस्टिंग के दिन से पहले आ जाते हैं; ज़्यादातर लोग उसी दिन बेचते हैं।",
+    "Share the good news": "खुशखबरी शेयर करें",
+    "The picture shows the IPO and your odds, never your PAN or application number.": "तस्वीर में IPO और आपके मौके दिखते हैं, आपका PAN या आवेदन नंबर कभी नहीं।",
+    "Your applications": "आपके आवेदन",
+    "All results": "सभी रिज़ल्ट",
+    "{a} accounts": "{a} अकाउंट",
+    "1 account": "1 अकाउंट",
+    "BSE page": "BSE पेज",
+    "Check result": "रिज़ल्ट देखें",
+    "Result today": "रिज़ल्ट आज",
+    "Result is out: tell us what it said": "रिज़ल्ट आ गया: बताएं क्या लिखा था",
+    "Result on {d}": "रिज़ल्ट {d} को",
+    "Recently": "हाल में",
+    "We will remind you on the evening of result day, when results are usually out.": "रिज़ल्ट वाले दिन शाम को याद दिलाएंगे, जब आमतौर पर रिज़ल्ट आ जाता है।",
+    "Come back on result day; the check opens from here.": "रिज़ल्ट वाले दिन लौटें; जांच यहीं से खुलेगी।",
+    "Check allotment": "अलॉटमेंट देखें",
+    "After bidding closes, each IPO’s": "बोली बंद होने के बाद हर IPO का",
+    "publishes who got shares. Find the right page here, for any IPO.": "बताता है कि किसे शेयर मिले। किसी भी IPO का सही पेज यहां पाएं।",
+    "Type an IPO name to find its registrar": "रजिस्ट्रार जानने के लिए IPO का नाम लिखें",
+    "Search IPOs by name": "नाम से IPO खोजें",
+    "“{q}” is not in our list. Its registrar is named in the IPO’s offer papers; the pages below cover almost every IPO, and BSE’s page works for most.": "“{q}” हमारी सूची में नहीं है। इसका रजिस्ट्रार IPO के ऑफ़र दस्तावेज़ में लिखा होता है; नीचे के पेज लगभग हर IPO को कवर करते हैं, और BSE का पेज ज़्यादातर के लिए चलता है।",
+    "Registrar: {r}": "रजिस्ट्रार: {r}",
+    "Registrar not known: use BSE": "रजिस्ट्रार पता नहीं: BSE इस्तेमाल करें",
+    "result out {d}": "रिज़ल्ट {d} को आया",
+    "result on {d}": "रिज़ल्ट {d} को",
+    "Check": "देखें",
+    "PAN saved on this phone ({h})": "PAN इस फ़ोन पर सेव है ({h})",
+    "Encrypted, typed into registrar pages for you": "एन्क्रिप्टेड, रजिस्ट्रार पेज में आपके लिए भरा जाता है",
+    "No PAN saved": "कोई PAN सेव नहीं",
+    "Offered the first time you check; kept encrypted on this phone only": "पहली जांच पर पूछा जाता है; सिर्फ़ इसी फ़ोन पर एन्क्रिप्ट होकर रहता है",
+    "Works for most IPOs; asks for the application number too": "ज़्यादातर IPO के लिए चलता है; आवेदन नंबर भी मांगता है",
+    "Every registrar’s result page": "हर रजिस्ट्रार का रिज़ल्ट पेज",
+    "Each IPO uses one": "हर IPO का एक",
+    "If you do not know which, search above or try BSE.": "पता न हो कि कौन सा, तो ऊपर खोजें या BSE आज़माएं।",
+    "Your recent checks": "आपकी हाल की जांचें",
+    "Clear": "मिटाएं",
+    "IPO Radar never looks up your result itself: registrars ask for a code in a picture so that only people can. We open the right page, fill what we can, and you type the code.": "IPO Radar आपका रिज़ल्ट खुद कभी नहीं देखता: रजिस्ट्रार तस्वीर वाला कोड मांगते हैं ताकि सिर्फ़ इंसान देख सकें। हम सही पेज खोलते हैं, जो भर सकते हैं भरते हैं, और कोड आप टाइप करते हैं।",
+    "I applied · {a} accounts": "मैंने अप्लाई किया · {a} अकाउंट",
+    "Result {d}": "रिज़ल्ट {d}",
+    "a day after bidding closes.": "बोली बंद होने के एक दिन बाद।",
+    "on {d}.": "{d} को।",
+    "runs the share lottery for this IPO and publishes the result": "इस IPO की शेयर लॉटरी करता है और रिज़ल्ट डालता है",
+    "We do not know this IPO’s": "हमें इस IPO का",
+    ", so the check opens BSE’s page, which works for most IPOs. The result comes out": " नहीं पता, इसलिए जांच BSE का पेज खोलती है, जो ज़्यादातर IPO के लिए चलता है। रिज़ल्ट आता है",
+    "You recorded: {r}.": "आपने दर्ज किया: {r}।",
+    "Check if you got shares": "देखें शेयर मिले या नहीं",
+    "Check on NSE": "NSE पर देखें",
+    "Already checked? It said:": "पहले ही देख लिया? उसमें लिखा था:",
+    "{m}: expected and what happened": "{m}: उम्मीद और असल में क्या हुआ",
+    "Expected": "उम्मीद",
+    "less than one allotment": "एक से कम अलॉटमेंट",
+    "about {n} allotments": "लगभग {n} अलॉटमेंट",
+    "Actual so far": "अब तक असल में",
+    "1 allotment": "1 अलॉटमेंट",
+    "{n} allotments": "{n} अलॉटमेंट",
+    "{n} application(s) this month.": "इस महीने {n} आवेदन।",
+    "{n} still waiting for a result.": "{n} का रिज़ल्ट अभी बाकी है।",
+    "Some had no odds yet, so they are left out of “expected”.": "कुछ के मौके अभी पता नहीं थे, इसलिए वे “उम्मीद” में शामिल नहीं हैं।",
+    "Expected is an average; most months bring zero or one allotment.": "उम्मीद एक औसत है; ज़्यादातर महीनों में शून्य या एक अलॉटमेंट मिलता है।",
+    "I got shares in": "मुझे शेयर मिले",
+    "Only about {a} applicants got shares.": "सिर्फ़ लगभग {a} आवेदकों को शेयर मिले।",
+    "versus the issue price": "इश्यू प्राइस के मुकाबले",
+    "shares start trading": "शेयरों की ट्रेडिंग शुरू",
+    "result by {r}": "रिज़ल्ट {r} से",
+    "I got shares": "मुझे शेयर मिले",
+    "I got shares in the {n} IPO! Checked with IPO Radar.": "मुझे {n} IPO में शेयर मिले! IPO Radar से देखा।",
+    "Check allotment results": "अलॉटमेंट रिज़ल्ट देखें",
+    "Every registrar’s page, for any IPO, and your past checks": "हर रजिस्ट्रार का पेज, किसी भी IPO के लिए, और आपकी पिछली जांचें",
+    "Typed into registrar pages for you": "रजिस्ट्रार पेज में आपके लिए भरा जाता है",
+    "Offered the first time you check": "पहली जांच पर पूछा जाता है",
+    "The firm a company hires to handle its shares. It runs the share lottery, decides who gets shares and publishes the result on its website. KFintech, MUFG Intime (once called Link Intime) and Bigshare handle most IPOs.": "वह फ़र्म जिसे कंपनी अपने शेयर संभालने के लिए रखती है। यही शेयर लॉटरी करती है, तय करती है कि किसे शेयर मिलें, और रिज़ल्ट अपनी वेबसाइट पर डालती है। ज़्यादातर IPO KFintech, MUFG Intime (पहले Link Intime) और Bigshare संभालते हैं।",
+    "Each IPO uses one registrar, so the result is only on that registrar’s website (and on the exchanges’ pages). IPO Radar opens the right one for you.": "हर IPO का एक ही रजिस्ट्रार होता है, इसलिए रिज़ल्ट सिर्फ़ उसी की वेबसाइट पर (और एक्सचेंज के पेज पर) होता है। IPO Radar आपके लिए सही पेज खोलता है।",
+    "PAN": "PAN",
+    "Your Permanent Account Number: the 10-character tax ID on your PAN card, like ABCDE1234F. Every IPO application is tied to it, so it is the easiest way to look up your result.": "आपका परमानेंट अकाउंट नंबर: PAN कार्ड पर लिखा 10 अक्षरों का टैक्स नंबर, जैसे ABCDE1234F। हर IPO आवेदन इससे जुड़ा होता है, इसलिए रिज़ल्ट देखने का यह सबसे आसान तरीका है।",
+    "If you let IPO Radar remember it, it is kept encrypted on this phone only and typed into the registrar’s page for you. It is never sent to us. You can forget it any time from More.": "अगर आप IPO Radar को इसे याद रखने दें, तो यह सिर्फ़ इसी फ़ोन पर एन्क्रिप्ट होकर रहता है और रजिस्ट्रार के पेज में आपके लिए भरा जाता है। यह हमें कभी नहीं भेजा जाता। ‘और’ में जाकर कभी भी हटा सकते हैं।",
+    "The code in the picture (captcha)": "तस्वीर वाला कोड (कैप्चा)",
+    "A few letters or numbers drawn in a picture that you type in to show you are a person. Registrars use it to keep robots out, so you always type it yourself; no app can or should do it for you.": "तस्वीर में बने कुछ अक्षर या अंक, जिन्हें टाइप करके आप दिखाते हैं कि आप इंसान हैं। रजिस्ट्रार इससे रोबोट को रोकते हैं, इसलिए इसे हमेशा आप खुद टाइप करते हैं; कोई ऐप इसे आपके लिए न कर सकता है, न करना चाहिए।",
+    "The day the share lottery is done and the registrar publishes who got shares, usually the working day after bidding closes. Results often appear in the evening.": "वह दिन जब शेयर लॉटरी होती है और रजिस्ट्रार बताता है कि किसे शेयर मिले, आमतौर पर बोली बंद होने के अगले कामकाजी दिन। रिज़ल्ट अक्सर शाम को आता है।",
+    "If you got shares, they reach your demat account the next working day. If not, the money blocked in your bank account is released.": "शेयर मिले तो अगले कामकाजी दिन आपके डीमैट अकाउंट में आ जाते हैं। नहीं मिले तो बैंक खाते में ब्लॉक पैसा छूट जाता है।",
+    "Demat account": "डीमैट अकाउंट",
+    "The account that holds your shares, opened through your broker (Zerodha, Groww, Upstox and so on). Allotted IPO shares arrive there, and you sell them from your broker app.": "वह अकाउंट जिसमें आपके शेयर रहते हैं, जो आपके ब्रोकर (Zerodha, Groww, Upstox वगैरह) से खुलता है। अलॉट हुए IPO शेयर वहीं आते हैं, और आप उन्हें ब्रोकर ऐप से बेचते हैं।",
+    "Got some shares": "कुछ शेयर मिले",
+    "No shares this time": "इस बार शेयर नहीं मिले",
+    "Evening of result day for IPOs you applied for; morning for watched ones": "जिन IPO में अप्लाई किया उनके लिए रिज़ल्ट वाले दिन शाम को; देखे जा रहे IPO के लिए सुबह",
     };
 
   let inline = {};

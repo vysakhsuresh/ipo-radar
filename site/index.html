@@ -484,6 +484,7 @@ footer.foot { color: var(--muted); font-size: .8125rem; text-align: center; padd
 .icon-btn.sm { width: 36px; height: 36px; }
 .icon-btn.sm svg { width: 18px; height: 18px; }
 .spin.sm { width: 14px; height: 14px; border-width: 2px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .spin.sm { animation: none; border-right-color: var(--brand); opacity: .5; } }
 ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: var(--ink-2); }
 /* the header above the registrar's page (the app shrinks this page to its height) */
 .checkbar { position: fixed; inset: 0 0 auto 0; z-index: 80; background: var(--surface); border-bottom: 1px solid var(--hair-2); }
