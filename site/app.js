@@ -1083,10 +1083,10 @@
   ];
   // Every IPO listed on an exchange can also be checked on the exchange's own page.
   const EXCHANGES = [
-    { key: 'bse', name: 'BSE (Bombay Stock Exchange)', short: 'BSE', url: 'https://www.bseindia.com/investors/appli_check.aspx', exchange: true,
+    { key: 'bse', name: 'BSE (Bombay Stock Exchange)', short: 'BSE', url: 'https://www.bseindia.com/investors/appli_check.aspx', exchange: true, note: 'For IPOs listed on BSE; asks for the application number too',
       // "Equity" (#rbRefNo) must be chosen before the issue list fills; the form asks for PAN and application number together
-      form: { ipoPick: ['#rbRefNo', 'input[type=radio][value=BB]'], pan: ['#panno', 'input[id*=pan i]'], ipo: ['#IssueName', 'select[id*=ssue i]', 'select[name*=ssue i]'] } },
-    { key: 'nse', name: 'NSE (National Stock Exchange)', short: 'NSE', url: 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids', exchange: true,
+      form: { appNo: true, ipoPick: ['#rbRefNo', 'input[type=radio][value=BB]'], pan: ['#panno', 'input[id*=pan i]'], ipo: ['#IssueName', 'select[id*=ssue i]', 'select[name*=ssue i]'] } },
+    { key: 'nse', name: 'NSE (National Stock Exchange)', short: 'NSE', url: 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids', exchange: true, note: 'For IPOs listed on NSE; your PAN is enough',
       // lists IPOs by trading symbol (ANJALILAB), so the check passes the symbol when we know it
       form: { pan: ['#pan_no', 'input[id*=pan i]'], ipo: ['#ipo_bid_symbol', 'select[id*=ymbol i]'], scroll: true, bySymbol: true, robot: true } },
   ];
@@ -1304,7 +1304,10 @@
     if (pan === 'filled') steps.append(stepLine(true, t('PAN filled')));
     else if (STATUS && STATUS.pan_saved) steps.append(stepLine(false, t('Choose PAN, then type it')));
     else steps.append(stepLine(false, t('Choose PAN and type yours')));
-    steps.append(stepLine(false, reg.form && reg.form.robot ? t('Tap Submit; if it asks, show you are not a robot') : t('Type the code in the picture, then Submit'), 'now'));
+    if (reg.form && reg.form.appNo) steps.append(stepLine(false, t('Type your application number too; the app you applied in shows it')));
+    // say "type the code" only when the page shows one; some ask for it only after Submit
+    const last = reg.form && reg.form.robot ? t('Tap Submit; if it asks, show you are not a robot') : f && f.captcha === false ? t('Tap Submit; type the code in the picture if it asks') : t('Type the code in the picture, then Submit');
+    steps.append(stepLine(false, last, 'now'));
     out.append(steps);
     return out;
   }
@@ -1476,7 +1479,7 @@
     }
     const regs = el('div', { class: 'list' });
     for (const g of REGISTRARS.filter(x => x.url).concat(EXCHANGES)) {
-      regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t('Works for most IPOs; asks for the application number too') : new URL(g.url).host })), icon('chev', 'chev')));
+      regs.append(el('button', { type: 'button', class: 'list-row', onclick: () => openCheck({ id: null, name: g.short }, g) }, el('span', { class: 'ico' }, icon(g.exchange ? 'globe' : 'search')), el('div', { class: 'grow' }, el('div', { class: 't', text: g.short }), el('div', { class: 's', text: g.exchange ? t(g.note) : new URL(g.url).host })), icon('chev', 'chev')));
     }
     host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', null, t('Every registrar’s result page'))), el('p', { class: 'sec-sub' }, t('Each IPO uses one'), ' ', termBtn('registrar', t('registrar')), '. ', t('If you do not know which, search above or try the exchange it is listed on.')), regs));
     const hist = CHECKS.slice(0, 15);
@@ -1489,7 +1492,7 @@
       }
       host.append(el('div', { class: 'sec' }, el('div', { class: 'sec-h' }, el('h2', { text: t('Your recent checks') }), el('button', { type: 'button', class: 'link', onclick: () => { CHECKS = []; store('checks', CHECKS); renderAllot(); } }, t('Clear'))), hl));
     }
-    host.append(el('p', { class: 'tiny muted', text: t('IPO Radar never looks up your result itself: registrars ask for a code in a picture so that only people can. We open the right page, fill what we can, and you type the code.') }));
+    host.append(el('p', { class: 'tiny muted', text: t('IPO Radar never looks up your result itself: these pages are meant for people, so a person asks. We open the right page and fill what we can; you tap Submit and do any check that proves you are a person.') }));
     host.append(footer());
   }
 
@@ -2716,6 +2719,8 @@
     "Change": "बदलें",
     "Check again": "फिर से देखें",
     "After listing": "लिस्टिंग के बाद",
+    "Type your application number too; the app you applied in shows it": "अपना आवेदन नंबर भी टाइप करें; जिस ऐप से आवेदन किया, उसमें दिखता है",
+    "Tap Submit; type the code in the picture if it asks": "Submit दबाएं; पूछे तो तस्वीर वाला कोड टाइप करें",
     "Tap Submit; if it asks, show you are not a robot": "Submit दबाएं; पूछे तो दिखाएं कि आप रोबोट नहीं हैं",
     "Check on {x}": "{x} पर देखें",
     "Try {x} instead": "इसके बजाय {x} पर देखें",
@@ -2767,13 +2772,14 @@
     "Encrypted, typed into registrar pages for you": "एन्क्रिप्टेड, रजिस्ट्रार पेज में आपके लिए भरा जाता है",
     "No PAN saved": "कोई PAN सेव नहीं",
     "Offered the first time you check; kept encrypted on this phone only": "पहली जांच पर पूछा जाता है; सिर्फ़ इसी फ़ोन पर एन्क्रिप्ट होकर रहता है",
-    "Works for most IPOs; asks for the application number too": "ज़्यादातर IPO के लिए चलता है; आवेदन नंबर भी मांगता है",
+    "For IPOs listed on BSE; asks for the application number too": "BSE पर लिस्ट IPO के लिए; आवेदन नंबर भी मांगता है",
+    "For IPOs listed on NSE; your PAN is enough": "NSE पर लिस्ट IPO के लिए; आपका PAN काफ़ी है",
     "Every registrar’s result page": "हर रजिस्ट्रार का रिज़ल्ट पेज",
     "Each IPO uses one": "हर IPO का एक",
     "If you do not know which, search above or try the exchange it is listed on.": "पता न हो कि कौन सा, तो ऊपर खोजें या जिस एक्सचेंज पर लिस्ट है वहां देखें।",
     "Your recent checks": "आपकी हाल की जांचें",
     "Clear": "मिटाएं",
-    "IPO Radar never looks up your result itself: registrars ask for a code in a picture so that only people can. We open the right page, fill what we can, and you type the code.": "IPO Radar आपका रिज़ल्ट खुद कभी नहीं देखता: रजिस्ट्रार तस्वीर वाला कोड मांगते हैं ताकि सिर्फ़ इंसान देख सकें। हम सही पेज खोलते हैं, जो भर सकते हैं भरते हैं, और कोड आप टाइप करते हैं।",
+    "IPO Radar never looks up your result itself: these pages are meant for people, so a person asks. We open the right page and fill what we can; you tap Submit and do any check that proves you are a person.": "IPO Radar आपका रिज़ल्ट खुद कभी नहीं देखता: ये पेज लोगों के लिए हैं, इसलिए पूछते आप हैं। हम सही पेज खोलकर जितना हो सके भर देते हैं; Submit आप दबाते हैं और इंसान होने की कोई जांच हो तो वह भी आप करते हैं।",
     "I applied · {a} accounts": "मैंने अप्लाई किया · {a} अकाउंट",
     "Result {d}": "रिज़ल्ट {d}",
     "a day after bidding closes.": "बोली बंद होने के एक दिन बाद।",
