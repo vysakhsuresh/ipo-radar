@@ -1193,7 +1193,7 @@
       store('allot_alert_auto', true);
       if (!ALERTS.allotment) { ALERTS.allotment = true; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); }
     }
-    if (N && ALERTS.allotment && e.allot) msg = t('Marked. Reminder on result day, {d}.', { d: dshort(e.allot) });
+    if (N && ALERTS.allotment && e.allot) msg = t('Marked. Reminder on {d} evening.', { d: dshort(e.allot) });
     toast(msg);
     rerender();
   }
@@ -1338,7 +1338,8 @@
     const chips = el('div', { class: 'chips cb-chips', role: 'group', 'aria-label': t('Shortcuts') });
     if (tg && tg.id) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => copyName(tg.name) }, icon('copy'), t('Copy name')));
     const panSaved = !!(STATUS && STATUS.pan_saved);
-    chips.append(el('button', { type: 'button', class: 'chip-btn sm', 'aria-expanded': CHK.panForm ? 'true' : 'false', onclick: () => { CHK.panForm = CHK.panForm ? false : (panSaved ? 'manage' : 'form'); renderCheckbar(); } }, icon(panSaved ? 'lock' : 'plus'), panSaved ? t('PAN {h}', { h: STATUS.pan_hint || '' }) : t('Fill my PAN for me')));
+    // while the "remember my PAN?" offer is showing, a second PAN button would only repeat it
+    if (CHK.panForm !== 'offer') chips.append(el('button', { type: 'button', class: 'chip-btn sm', 'aria-expanded': CHK.panForm ? 'true' : 'false', onclick: () => { CHK.panForm = CHK.panForm ? false : (panSaved ? 'manage' : 'form'); renderCheckbar(); } }, icon(panSaved ? 'lock' : 'plus'), panSaved ? t('PAN {h}', { h: STATUS.pan_hint || '' }) : t('Fill my PAN for me')));
     if (CHK.canBack) chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => window.ipoRadarBack && window.ipoRadarBack() }, t('Start again')));
     chips.append(el('button', { type: 'button', class: 'chip-btn sm', onclick: () => call('checkOpenBrowser') }, icon('ext'), t('Open in browser')));
     bar.replaceChildren(el('div', { class: 'cb-in' }, head, CHK.panForm ? panPanel() : null, checkStatus(), chips));
@@ -1418,7 +1419,7 @@
     group(t('Result is out: tell us what it said'), '', waiting, x => el('div', null, row(x, [checkBtn(x, false)]), said(x)));
     for (const d of [...later.keys()].sort()) group(t('Result on {d}', { d: relDay(d) === dday(d) ? dday(d) : relDay(d) + ', ' + dshort(d) }), '', later.get(d), x => row(x, null));
     group(t('Recently'), '', recent, x => row(x, [el('span', { class: 'tag ' + (x.res === 'none' ? '' : 'open-ok'), text: t(RESULT_TEXT[x.res]) }), x.res !== 'none' ? el('button', { type: 'button', class: 'icon-btn sm', 'aria-label': t('Share the good news'), onclick: () => shareAllottedCard(x.e) }, icon('share')) : null]));
-    if (later.size && !today.length && !waiting.length) card.append(el('p', { class: 'tiny muted', text: N && ALERTS.allotment ? t('We will remind you on result day, at your reminder time.') : t('Come back on result day; the check opens from here.') }));
+    if (later.size && !today.length && !waiting.length) card.append(el('p', { class: 'tiny muted', text: N && ALERTS.allotment ? t('We will remind you on the evening of result day, when results are usually out.') : t('Come back on result day; the check opens from here.') }));
     return card;
   }
 
@@ -1517,8 +1518,8 @@
     const col2 = (title, p, sub) => el('div', { class: 'stat' }, el('div', { class: 'l', text: title }), el('div', { class: 'v num ' + (p >= 0 ? 'good' : 'bad'), text: inr(p, { plus: true }) }), el('div', { class: 'l', text: sub }));
     const card = el('div', { class: 'card stack' }, el('h2', { text: t('{m}: expected and what happened', { m: mon }) }),
       el('div', { class: 'journal-sum', style: 'grid-template-columns:1fr 1fr' },
-        col2(t('Expected'), expP, t('about {n} allotment(s)', { n: expN < 1 ? expN.toFixed(1) : Math.round(expN) })),
-        col2(t('Actual so far'), gotP, t('{n} allotment(s)', { n: gotN }))));
+        col2(t('Expected'), expP, expN < 0.95 ? t('less than one allotment') : t('about {n} allotments', { n: Math.round(expN) })),
+        col2(t('Actual so far'), gotP, gotN === 1 ? t('1 allotment') : t('{n} allotments', { n: gotN }))));
     const parts = [t('{n} application(s) this month.', { n: xs.reduce((a, e) => a + (Number(e.accounts) || 1), 0) })];
     if (open) parts.push(t('{n} still waiting for a result.', { n: open }));
     if (unknown) parts.push(t('Some had no odds yet, so they are left out of “expected”.'));
@@ -1820,7 +1821,7 @@
     // alerts
     const nat = !!N, al = el('div', { class: 'list' });
     const setAlert = (k) => (on) => { ALERTS[k] = on; store('alerts', ALERTS); call('setAlerts', JSON.stringify(ALERTS)); };
-    const alertDefs = [['opening', 'bell', 'Bidding opens', 'For IPOs on your watchlist'], ['closing', 'clock', 'Last day to apply', 'Morning reminder for your watchlist'], ['allotment', 'check', 'Allotment result day', 'For IPOs you applied for or watch, with a shortcut to check'], ['listing', 'flag', 'Listing day', 'The day before and on the day'], ['verdict', 'shield', 'Label changes', 'When a watched IPO moves, say from Leaning yes to Avoid']];
+    const alertDefs = [['opening', 'bell', 'Bidding opens', 'For IPOs on your watchlist'], ['closing', 'clock', 'Last day to apply', 'Morning reminder for your watchlist'], ['allotment', 'check', 'Allotment result day', 'Evening of result day for IPOs you applied for; morning for watched ones'], ['listing', 'flag', 'Listing day', 'The day before and on the day'], ['verdict', 'shield', 'Label changes', 'When a watched IPO moves, say from Leaning yes to Avoid']];
     for (const [k, ic, tl, sub] of alertDefs) al.append(settingRow(ic, t(tl), t(sub), switchEl(ALERTS[k], setAlert(k), t(tl), !nat)));
     const rh = STATUS && STATUS.reminder_hour !== undefined && STATUS.reminder_hour !== null ? STATUS.reminder_hour : -1;
     al.append(settingRow('clock', t('Reminder time'), t((REMINDER_OPTS.find(o => o[0] === Number(rh)) || REMINDER_OPTS[0])[1]), null, nat ? () => pickSheet(t('Reminder time'), REMINDER_OPTS.map(([k, l]) => [k, t(l)]), rh, (v) => { call('setReminderHour', Number(v)); STATUS = Object.assign({}, STATUS || {}, { reminder_hour: Number(v) }); renderMore(); }) : null));

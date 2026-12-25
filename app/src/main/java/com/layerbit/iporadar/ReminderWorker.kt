@@ -20,25 +20,33 @@ import java.util.concurrent.TimeUnit
  * today, last bidding day, allotment day, listing on the next trading day — and
  * any verdict changes. Separately, for IPOs the person marked "I applied", one
  * "Allotment for <IPO> is out today, tap to check" notification on result day
- * that opens the in-app check. Re-schedules itself for the next day after running.
+ * that opens the in-app check. That one runs as its own work at 19:00 IST,
+ * because registrars publish results in the evening: at 09:00 the check would
+ * mostly say "not found". Each run re-schedules itself for the next day.
  */
 class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         val ctx = applicationContext
+        val allot = inputData.getBoolean(KEY_KIND_ALLOT, false)
         try {
             DataFeed.refresh(ctx)   // best effort; the cached copy is used either way
-            val dates = Alerts.takeDateLines(ctx)
-            val verdicts = Alerts.takeVerdictLines(ctx)
-            Alerts.post(ctx, dates, verdicts, null)
-            Alerts.postAllotments(ctx, Alerts.takeAppliedAllotments(ctx))
+            if (allot) Alerts.postAllotments(ctx, Alerts.takeAppliedAllotments(ctx))
+            else {
+                val dates = Alerts.takeDateLines(ctx)
+                val verdicts = Alerts.takeVerdictLines(ctx)
+                Alerts.post(ctx, dates, verdicts, null)
+            }
         } finally {
-            schedule(ctx, hour(ctx))
+            if (allot) scheduleAllotment(ctx) else schedule(ctx, hour(ctx))
         }
         return Result.success()
     }
 
     companion object {
         const val NAME = "ipo-radar-reminder"
+        const val NAME_ALLOT = "ipo-radar-allotment"
+        private const val KEY_KIND_ALLOT = "allotment_run"
+        private const val ALLOT_HOUR = 19
         const val KEY_HOUR = "reminder_hour"      // -1 = off
         const val KEY_WATCH = "watchlist"         // JSON array of IPO ids
         const val KEY_APPLIED = "applied"         // JSON array of {id, name, allot} awaiting a result
@@ -59,7 +67,6 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
         fun effectiveHour(ctx: Context, hour: Int): Int = when {
             hour in 0..23 -> hour
             Alerts.anyDateAlert(ctx) || Alerts.prefs(ctx)["verdict"] == true -> DEFAULT_HOUR
-            Alerts.prefs(ctx)["allotment"] == true && applied(ctx).isNotEmpty() -> DEFAULT_HOUR
             else -> -1
         }
 
@@ -67,13 +74,25 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
         fun schedule(ctx: Context, hour: Int) {
             val wm = WorkManager.getInstance(ctx)
             val h = effectiveHour(ctx, hour)
-            if (h < 0) { wm.cancelUniqueWork(NAME); return }
+            if (h < 0) wm.cancelUniqueWork(NAME)
+            else wm.enqueueUniqueWork(NAME, ExistingWorkPolicy.REPLACE, at(h, false))
+            scheduleAllotment(ctx)
+        }
+
+        /** The evening result-day run: only while the alert is on and something awaits a result. */
+        fun scheduleAllotment(ctx: Context) {
+            val wm = WorkManager.getInstance(ctx)
+            if (Alerts.prefs(ctx)["allotment"] != true || applied(ctx).isEmpty()) { wm.cancelUniqueWork(NAME_ALLOT); return }
+            wm.enqueueUniqueWork(NAME_ALLOT, ExistingWorkPolicy.REPLACE, at(ALLOT_HOUR, true))
+        }
+
+        private fun at(h: Int, allot: Boolean): androidx.work.OneTimeWorkRequest {
             val now = LocalDateTime.now(Alerts.IST)
             var next = LocalDateTime.of(LocalDate.now(Alerts.IST), LocalTime.of(h, 0))
             if (!next.isAfter(now.plusMinutes(1))) next = next.plusDays(1)
             val delay = Duration.between(now, next).toMillis()
-            val req = OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build()
-            wm.enqueueUniqueWork(NAME, ExistingWorkPolicy.REPLACE, req)
+            return OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .setInputData(androidx.work.Data.Builder().putBoolean(KEY_KIND_ALLOT, allot).build()).build()
         }
     }
 }
