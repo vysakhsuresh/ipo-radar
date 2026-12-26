@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T18:00:11Z",
+ "generated_at": "2026-12-26T10:31:33Z",
  "rows": [
   {
    "id": "ibl-finance-2024",
@@ -81286,13 +81286,14 @@
    "listing_date": "2026-12-15",
    "status": "listed",
    "sources": {
-    "name": "https://www.nseindia.com/api/ipo-detail?symbol=MEHTAHITEC&series=EQ",
+    "name": "https://www.nseindia.com/api/public-past-issues",
     "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
     "gmp_history": "https://www.investorgain.com/gmp/mehta-hitech-ipo/2086/",
-    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
     "fresh_issue_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
     "refund_date": "https://www.chittorgarh.com/ipo/mehta-hitech-ipo/2833/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "face_value": "https://www.nseindia.com/api/ipo-detail?symbol=MEHTAHITEC&series=EQ",
+    "subscription": "https://www.chittorgarh.com/report/ipo-subscription-status-live-bidding-data-bse-nse/21/"
    },
    "flags": [
     "price_band_only"
@@ -81307,7 +81308,7 @@
    "demat_date": "2026-12-14",
    "face_value": 10.0,
    "registrar": {
-    "name": "KFIN Technologies Limited",
+    "name": "KFin Technologies Ltd.",
     "status_url": "https://ipostatus.kfintech.com/"
    },
    "ipo_url": "https://www.chittorgarh.com/ipo/mehta-hitech-ipo/2833/",
@@ -81319,9 +81320,9 @@
     "nii": 227.9,
     "bnii": 270.35,
     "snii": 142.98,
-    "retail": 35.21,
+    "retail": 35.41,
     "employee": 5.4,
-    "total": 82.93,
+    "total": 83.03,
     "as_of": "2026-12-10",
     "day": 3
    },
@@ -81435,24 +81436,25 @@
    "listing_date": "2026-12-15",
    "status": "listed",
    "sources": {
-    "name": "https://www.nseindia.com/api/ipo-detail?symbol=MILEGEARS&series=EQ",
+    "name": "https://www.nseindia.com/api/public-past-issues",
     "allotment_date": "https://www.investorgain.com/report/live-ipo-gmp/331/",
-    "price_band_low": "https://www.nseindia.com/api/public-past-issues",
     "gmp_history": "https://www.investorgain.com/gmp/milestone-gears-ipo/2053/",
     "ofs_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
     "refund_date": "https://www.chittorgarh.com/ipo/milestone-gears-ipo/2799/",
-    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1"
+    "issue_size_cr": "https://webnodejs.chittorgarh.com/cloud/report/data-read/236/1/12/2026/2026-27/0/mainboard/0?search=&v=1",
+    "lot_size": "https://www.nseindia.com/api/ipo-detail?symbol=MILEGEARS&series=EQ",
+    "subscription": "https://www.chittorgarh.com/report/ipo-subscription-status-live-bidding-data-bse-nse/21/"
    },
    "flags": [
     "price_band_only"
    ],
    "subscription": {
-    "qib": 2.72,
-    "nii": 0.29,
-    "bnii": 0.21,
-    "snii": 0.45,
-    "retail": 0.33,
-    "total": 1.01,
+    "qib": 2.87,
+    "nii": 0.31,
+    "bnii": 0.22,
+    "snii": 0.47,
+    "retail": 0.34,
+    "total": 1.06,
     "as_of": "2026-12-10",
     "day": 3,
     "employee": null
@@ -81482,7 +81484,7 @@
    "ofs_cr": 175.0,
    "face_value": 2.0,
    "registrar": {
-    "name": "KFin Technologies Limited",
+    "name": "KFin Technologies Ltd.",
     "status_url": "https://ipostatus.kfintech.com/"
    },
    "ipo_url": "https://www.chittorgarh.com/ipo/milestone-gears-ipo/2799/",
@@ -83508,7 +83510,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "issue_size_cr": 425.0,
@@ -83659,7 +83661,7 @@
      }
     ],
     "spread_rs": 0.0,
-    "n_fresh": 1,
+    "n_fresh": 0,
     "disagree": false
    },
    "issue_size_cr": 2115.0,
