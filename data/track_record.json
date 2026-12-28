@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-28T12:05:35Z",
+"generated_at": "2026-12-28T22:55:48Z",
 "started": "2026-11-15",
-"n": 1042,
-"n_locked": 43,
+"n": 1044,
+"n_locked": 45,
 "n_backfill": 999,
-"n_pending": 10,
-"hit_rate": 0.8722,
+"n_pending": 8,
+"hit_rate": 0.8724,
 "by_verdict": {
 "apply": {
-"n": 168,
-"n_up": 157,
-"mean_gain": 33.03,
-"median_gain": 27.72
+"n": 169,
+"n_up": 158,
+"mean_gain": 33.16,
+"median_gain": 28.13
 },
 "lean": {
 "n": 450,
@@ -26,10 +26,10 @@
 "median_gain": 0.47
 },
 "avoid": {
-"n": 213,
-"n_up": 84,
-"mean_gain": -1.97,
-"median_gain": -2.47
+"n": 214,
+"n_up": 85,
+"mean_gain": -1.93,
+"median_gain": -2.38
 },
 "watch": {
 "n": 0,
@@ -39,9 +39,9 @@
 }
 },
 "brier": 0.1497,
-"brier_gmp_only": 0.2078,
-"base_rate": 0.7073,
-"range_coverage": 0.7745,
+"brier_gmp_only": 0.2076,
+"base_rate": 0.7079,
+"range_coverage": 0.7749,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -67,9 +67,9 @@
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.356,
-"obs_rate": 0.3608,
-"n": 97
+"pred_mean": 0.3563,
+"obs_rate": 0.3673,
+"n": 98
 },
 {
 "bin_lo": 0.4,
@@ -110,44 +110,74 @@
 "bin_lo": 0.9,
 "bin_hi": 1.0,
 "pred_mean": 0.9798,
-"obs_rate": 0.9833,
-"n": 360
+"obs_rate": 0.9834,
+"n": 361
 }
 ],
 "by_board": {
 "mainboard": {
-"n": 329,
-"n_called": 210,
-"hit_rate": 0.8952,
-"brier": 0.1346,
-"brier_gmp_only": 0.2043,
-"base_rate": 0.7143,
-"range_coverage": 0.7964,
-"mean_gain": 16.93
+"n": 330,
+"n_called": 211,
+"hit_rate": 0.8957,
+"brier": 0.1342,
+"brier_gmp_only": 0.2039,
+"base_rate": 0.7152,
+"range_coverage": 0.797,
+"mean_gain": 17.04
 },
 "sme": {
-"n": 713,
+"n": 714,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1566,
-"brier_gmp_only": 0.2094,
-"base_rate": 0.7041,
-"range_coverage": 0.7644,
-"mean_gain": 27.94
+"brier": 0.1569,
+"brier_gmp_only": 0.2093,
+"base_rate": 0.7045,
+"range_coverage": 0.7647,
+"mean_gain": 27.91
 }
 },
 "locked_only": {
-"n": 43,
-"n_called": 11,
+"n": 45,
+"n_called": 12,
 "hit_rate": 1.0,
-"brier": 0.2054,
-"brier_gmp_only": 0.2236,
-"base_rate": 0.6512,
-"range_coverage": 0.9302,
-"mean_gain": 5.43
+"brier": 0.2046,
+"brier_gmp_only": 0.2177,
+"base_rate": 0.6667,
+"range_coverage": 0.9333,
+"mean_gain": 6.58
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "apar-advertisers-2026",
+"name": "Apar Advertisers",
+"board": "sme",
+"listing_date": "2026-12-28",
+"lock_stage": "close",
+"p_up": 0.3865,
+"verdict_tier": "avoid",
+"gain_p50": -6.09,
+"gain_p10": -29.29,
+"gain_p90": 25.97,
+"actual_gain_pct": 7.52,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "anjali-labtech-2026",
+"name": "Anjali Labtech Limited",
+"board": "mainboard",
+"listing_date": "2026-12-28",
+"lock_stage": "close",
+"p_up": 0.9972,
+"verdict_tier": "apply",
+"gain_p50": 58.93,
+"gain_p10": 42.49,
+"gain_p90": 78.26,
+"actual_gain_pct": 55.0,
+"gain_basis": "close",
+"listed_up": true
+},
 {
 "id": "ujin-pharma-2026",
 "name": "Ujin Pharma Limited",
@@ -9115,36 +9145,6 @@
 "gain_p10": -7.11,
 "gain_p90": 45.9,
 "actual_gain_pct": 6.5,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "indogulf-cropsciences-2025",
-"name": "Indogulf Cropsciences Ltd.",
-"board": "mainboard",
-"listing_date": "2025-07-03",
-"lock_stage": "backfill",
-"p_up": 0.8517,
-"verdict_tier": "apply",
-"gain_p50": 16.98,
-"gain_p10": 0.54,
-"gain_p90": 36.3,
-"actual_gain_pct": -0.59,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "ace-alpha-tech-2025",
-"name": "Ace Alpha Tech Ltd.",
-"board": "sme",
-"listing_date": "2025-07-03",
-"lock_stage": "backfill",
-"p_up": 0.9836,
-"verdict_tier": "lean",
-"gain_p50": 40.64,
-"gain_p10": 15.9,
-"gain_p90": 68.91,
-"actual_gain_pct": 23.26,
 "gain_basis": "close",
 "listed_up": true
 }
