@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-29T11:31:06Z",
+"generated_at": "2026-12-29T19:04:48Z",
 "started": "2026-11-15",
-"n": 1044,
-"n_locked": 45,
+"n": 1046,
+"n_locked": 47,
 "n_backfill": 999,
-"n_pending": 9,
+"n_pending": 7,
 "hit_rate": 0.8724,
 "by_verdict": {
 "apply": {
@@ -20,9 +20,9 @@
 "median_gain": 28.67
 },
 "coinflip": {
-"n": 211,
-"n_up": 114,
-"mean_gain": 1.48,
+"n": 213,
+"n_up": 115,
+"mean_gain": 1.38,
 "median_gain": 0.47
 },
 "avoid": {
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1497,
-"brier_gmp_only": 0.2076,
-"base_rate": 0.7079,
-"range_coverage": 0.7749,
+"brier": 0.1499,
+"brier_gmp_only": 0.2077,
+"base_rate": 0.7075,
+"range_coverage": 0.7753,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -74,9 +74,9 @@
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.4438,
-"obs_rate": 0.5068,
-"n": 73
+"pred_mean": 0.443,
+"obs_rate": 0.5067,
+"n": 75
 },
 {
 "bin_lo": 0.5,
@@ -126,28 +126,58 @@
 "mean_gain": 17.04
 },
 "sme": {
-"n": 714,
+"n": 716,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1569,
-"brier_gmp_only": 0.2093,
-"base_rate": 0.7045,
-"range_coverage": 0.7647,
-"mean_gain": 27.91
+"brier": 0.1572,
+"brier_gmp_only": 0.2095,
+"base_rate": 0.7039,
+"range_coverage": 0.7654,
+"mean_gain": 27.81
 }
 },
 "locked_only": {
-"n": 45,
+"n": 47,
 "n_called": 12,
 "hit_rate": 1.0,
-"brier": 0.2046,
-"brier_gmp_only": 0.2177,
-"base_rate": 0.6667,
-"range_coverage": 0.9333,
-"mean_gain": 6.58
+"brier": 0.2069,
+"brier_gmp_only": 0.2203,
+"base_rate": 0.6596,
+"range_coverage": 0.9362,
+"mean_gain": 5.91
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "neptune-holidays-2026",
+"name": "Neptune Holidays",
+"board": "sme",
+"listing_date": "2026-12-29",
+"lock_stage": "close",
+"p_up": 0.4139,
+"verdict_tier": "coinflip",
+"gain_p50": -6.45,
+"gain_p10": -29.83,
+"gain_p90": 25.64,
+"actual_gain_pct": 2.76,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "ecofuel-systems-india-2026",
+"name": "Ecofuel Systems India",
+"board": "sme",
+"listing_date": "2026-12-29",
+"lock_stage": "close",
+"p_up": 0.4168,
+"verdict_tier": "coinflip",
+"gain_p50": -6.49,
+"gain_p10": -29.87,
+"gain_p90": 25.6,
+"actual_gain_pct": -20.83,
+"gain_basis": "close",
+"listed_up": false
+},
 {
 "id": "apar-advertisers-2026",
 "name": "Apar Advertisers",
@@ -9117,36 +9147,6 @@
 "actual_gain_pct": -24.0,
 "gain_basis": "close",
 "listed_up": false
-},
-{
-"id": "pro-fx-tech-2025",
-"name": "PRO FX Tech Ltd.",
-"board": "sme",
-"listing_date": "2025-07-03",
-"lock_stage": "backfill",
-"p_up": 0.7704,
-"verdict_tier": "lean",
-"gain_p50": 11.76,
-"gain_p10": -12.98,
-"gain_p90": 40.03,
-"actual_gain_pct": 14.66,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "moving-media-entertainment-2025",
-"name": "Moving Media Entertainment Ltd.",
-"board": "sme",
-"listing_date": "2025-07-03",
-"lock_stage": "backfill",
-"p_up": 0.8851,
-"verdict_tier": "lean",
-"gain_p50": 17.63,
-"gain_p10": -7.11,
-"gain_p90": 45.9,
-"actual_gain_pct": 6.5,
-"gain_basis": "close",
-"listed_up": true
 }
 ]
 }
