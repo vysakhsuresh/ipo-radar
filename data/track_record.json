@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-12-30T11:05:35Z",
+"generated_at": "2026-12-30T23:34:26Z",
 "started": "2026-11-15",
-"n": 1046,
-"n_locked": 47,
+"n": 1050,
+"n_locked": 51,
 "n_backfill": 999,
-"n_pending": 7,
-"hit_rate": 0.8724,
+"n_pending": 3,
+"hit_rate": 0.871,
 "by_verdict": {
 "apply": {
-"n": 169,
+"n": 170,
 "n_up": 158,
-"mean_gain": 33.16,
-"median_gain": 28.13
+"mean_gain": 32.96,
+"median_gain": 27.72
 },
 "lean": {
 "n": 450,
@@ -20,16 +20,16 @@
 "median_gain": 28.67
 },
 "coinflip": {
-"n": 213,
-"n_up": 115,
-"mean_gain": 1.38,
+"n": 215,
+"n_up": 116,
+"mean_gain": 1.37,
 "median_gain": 0.47
 },
 "avoid": {
-"n": 214,
+"n": 215,
 "n_up": 85,
 "mean_gain": -1.93,
-"median_gain": -2.38
+"median_gain": -2.29
 },
 "watch": {
 "n": 0,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1499,
-"brier_gmp_only": 0.2077,
-"base_rate": 0.7075,
-"range_coverage": 0.7753,
+"brier": 0.1507,
+"brier_gmp_only": 0.2086,
+"base_rate": 0.7057,
+"range_coverage": 0.7752,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -67,9 +67,9 @@
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3563,
-"obs_rate": 0.3673,
-"n": 98
+"pred_mean": 0.3565,
+"obs_rate": 0.3636,
+"n": 99
 },
 {
 "bin_lo": 0.4,
@@ -81,9 +81,9 @@
 {
 "bin_lo": 0.5,
 "bin_hi": 0.6,
-"pred_mean": 0.571,
-"obs_rate": 0.5182,
-"n": 110
+"pred_mean": 0.5712,
+"obs_rate": 0.5179,
+"n": 112
 },
 {
 "bin_lo": 0.6,
@@ -102,9 +102,9 @@
 {
 "bin_lo": 0.8,
 "bin_hi": 0.9,
-"pred_mean": 0.8534,
-"obs_rate": 0.8269,
-"n": 104
+"pred_mean": 0.8537,
+"obs_rate": 0.819,
+"n": 105
 },
 {
 "bin_lo": 0.9,
@@ -116,38 +116,98 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 330,
-"n_called": 211,
-"hit_rate": 0.8957,
-"brier": 0.1342,
-"brier_gmp_only": 0.2039,
-"base_rate": 0.7152,
-"range_coverage": 0.797,
-"mean_gain": 17.04
+"n": 333,
+"n_called": 212,
+"hit_rate": 0.8915,
+"brier": 0.1363,
+"brier_gmp_only": 0.2054,
+"base_rate": 0.7117,
+"range_coverage": 0.7958,
+"mean_gain": 16.88
 },
 "sme": {
-"n": 716,
+"n": 717,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1572,
-"brier_gmp_only": 0.2095,
-"base_rate": 0.7039,
-"range_coverage": 0.7654,
-"mean_gain": 27.81
+"brier": 0.1574,
+"brier_gmp_only": 0.2101,
+"base_rate": 0.7029,
+"range_coverage": 0.7657,
+"mean_gain": 27.77
 }
 },
 "locked_only": {
-"n": 47,
-"n_called": 12,
-"hit_rate": 1.0,
-"brier": 0.2069,
-"brier_gmp_only": 0.2203,
-"base_rate": 0.6596,
-"range_coverage": 0.9362,
-"mean_gain": 5.91
+"n": 51,
+"n_called": 13,
+"hit_rate": 0.9231,
+"brier": 0.2188,
+"brier_gmp_only": 0.2334,
+"base_rate": 0.6275,
+"range_coverage": 0.9216,
+"mean_gain": 5.4
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
 "rows": [
+{
+"id": "supreet-chemicals-2026",
+"name": "Supreet Chemicals Limited",
+"board": "mainboard",
+"listing_date": "2026-12-30",
+"lock_stage": "close",
+"p_up": 0.5873,
+"verdict_tier": "coinflip",
+"gain_p50": 0.52,
+"gain_p10": -15.97,
+"gain_p90": 19.74,
+"actual_gain_pct": 0.88,
+"gain_basis": "close",
+"listed_up": true
+},
+{
+"id": "sagar-defence-engineering-2026",
+"name": "Sagar Defence Engineering Limited",
+"board": "mainboard",
+"listing_date": "2026-12-30",
+"lock_stage": "close",
+"p_up": 0.8858,
+"verdict_tier": "apply",
+"gain_p50": 17.69,
+"gain_p10": 1.2,
+"gain_p90": 36.91,
+"actual_gain_pct": -0.91,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "maharaja-polyfab-2026",
+"name": "Maharaja Polyfab",
+"board": "sme",
+"listing_date": "2026-12-30",
+"lock_stage": "close",
+"p_up": 0.579,
+"verdict_tier": "coinflip",
+"gain_p50": 1.47,
+"gain_p10": -23.07,
+"gain_p90": 29.9,
+"actual_gain_pct": -0.14,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "krishna-buildspace-2026",
+"name": "Krishna Buildspace Limited",
+"board": "mainboard",
+"listing_date": "2026-12-30",
+"lock_stage": "close",
+"p_up": 0.3783,
+"verdict_tier": "avoid",
+"gain_p50": -7.94,
+"gain_p10": -24.43,
+"gain_p90": 11.28,
+"actual_gain_pct": -2.17,
+"gain_basis": "close",
+"listed_up": false
+},
 {
 "id": "neptune-holidays-2026",
 "name": "Neptune Holidays",
@@ -9084,66 +9144,6 @@
 "gain_p50": 2.73,
 "gain_p10": -22.01,
 "gain_p90": 31.0,
-"actual_gain_pct": -24.0,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "cedaar-textile-2025",
-"name": "Cedaar Textile Ltd.",
-"board": "sme",
-"listing_date": "2025-07-07",
-"lock_stage": "backfill",
-"p_up": 0.5734,
-"verdict_tier": "coinflip",
-"gain_p50": 0.93,
-"gain_p10": -23.81,
-"gain_p90": 29.2,
-"actual_gain_pct": -19.25,
-"gain_basis": "close",
-"listed_up": false
-},
-{
-"id": "neetu-yoshi-2025",
-"name": "Neetu Yoshi Ltd.",
-"board": "sme",
-"listing_date": "2025-07-04",
-"lock_stage": "backfill",
-"p_up": 0.926,
-"verdict_tier": "lean",
-"gain_p50": 24.14,
-"gain_p10": -0.6,
-"gain_p90": 52.41,
-"actual_gain_pct": 47.0,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "adcounty-media-india-2025",
-"name": "Adcounty Media India Ltd.",
-"board": "sme",
-"listing_date": "2025-07-04",
-"lock_stage": "backfill",
-"p_up": 0.9912,
-"verdict_tier": "lean",
-"gain_p50": 46.75,
-"gain_p10": 22.01,
-"gain_p90": 75.03,
-"actual_gain_pct": 60.59,
-"gain_basis": "close",
-"listed_up": true
-},
-{
-"id": "valencia-india-2025",
-"name": "Valencia India Ltd.",
-"board": "sme",
-"listing_date": "2025-07-03",
-"lock_stage": "backfill",
-"p_up": 0.5929,
-"verdict_tier": "coinflip",
-"gain_p50": 0.82,
-"gain_p10": -23.92,
-"gain_p90": 29.09,
 "actual_gain_pct": -24.0,
 "gain_basis": "close",
 "listed_up": false
