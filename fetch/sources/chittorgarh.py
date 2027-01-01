@@ -599,6 +599,9 @@ def _apply_page(p: dict, got: dict, keep_listing: bool) -> None:
             p[k] = v
 
 
+LAST_YEAR_PAGES = 12
+
+
 def fetch(http: Http, today: date, with_subscription: bool = True, with_pages: bool = True, max_pages: int = 30) -> list[dict]:
     """Lists (+ the GMP report, + live subscription, + per-IPO pages for live issues) as partial rows.
     The lists come from the JSON endpoint behind the report page first (no browser
@@ -615,6 +618,11 @@ def fetch(http: Http, today: date, with_subscription: bool = True, with_pages: b
         try:
             tables, api = api_tables(http, 82, board, today.year, today.month)
             got = _parse_each(tables, parse_list_tables, board, api, today)
+            if today.month <= 2:
+                # the feed is one calendar year at a time: December's issues are still waiting to
+                # list in January. A past year comes five rows a page, newest first.
+                old, old_api = api_tables(http, 82, board, today.year - 1, 12, max_pages=LAST_YEAR_PAGES)
+                got += _parse_each(old, parse_list_tables, board, old_api, today)
         except Exception as e:  # noqa: BLE001
             http.prov.add(url, False, note=f"api: {type(e).__name__}: {e}")
         if not got:

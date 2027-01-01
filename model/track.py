@@ -225,7 +225,7 @@ def outcomes_index(history: list[dict], live: dict | None) -> dict[str, dict]:
 
 def build_track_record(preds: dict, history: list[dict], live: dict | None, params: dict, max_rows: int = 600) -> dict:
     idx = outcomes_index(history, live)
-    rows = []
+    rows, counted = [], set()
     for p in preds.get("rows", []):
         o = None
         for k in (p["id"], *(p.get("aliases") or [])):
@@ -236,8 +236,9 @@ def build_track_record(preds: dict, history: list[dict], live: dict | None, para
             continue
         lst = o.get("listing") or {}
         gain = _f(lst.get("gain_pct"))
-        if gain is None:
-            continue
+        if gain is None or o["id"] in counted:
+            continue                       # one IPO locked under two names counts once: the first lock stands
+        counted.add(o["id"])
         rows.append({"id": p["id"], "name": p.get("name"), "board": p.get("board") or o.get("board"),
                      "listing_date": o.get("listing_date"), "lock_stage": p.get("lock_stage"),
                      "p_up": p.get("p_up"), "verdict_tier": p.get("verdict_tier"),

@@ -117,3 +117,12 @@ def test_health_checks_flag_bad_rows_and_stale_sources():
     assert "gmp_implausible" in live["ipos"][0]["health_flags"]
     assert {s["name"] for s in h["sources"]} == {"nse", "ipowatch", "chittorgarh"}
     assert all(i["msg"] and i["level"] in ("warn", "error") for i in h["issues"])
+
+
+def test_one_ipo_locked_under_two_names_counts_once():
+    from model.track import build_track_record
+    lock = {"p_up": 0.4, "verdict_tier": "avoid", "lock_stage": "close", "board": "mainboard"}
+    preds = {"rows": [dict(lock, id="oyo-2026", name="OYO"), dict(lock, id="oravel-stays-2026", name="Oravel Stays")]}
+    hist = [{"id": "oravel-stays-2026", "aliases": ["oyo-2026"], "listing_date": "2026-12-18", "listing": {"gain_pct": 13.2}}]
+    tr = build_track_record(preds, hist, None, {})
+    assert tr["n"] == 1 and tr["n_pending"] == 0

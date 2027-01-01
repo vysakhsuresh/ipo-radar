@@ -35,12 +35,14 @@ from fetch.common import Http, Provenance, dump_json, load_json, now_iso, slugif
 from fetch.normalize import (canonical_row, finalise_row, merge, derive_status, accrue_gmp_history,
                              subscription_day, quality_flags, within_days, strip_empty_groups, junk_reason, clean_name, year_for,
                              dedupe, resolve_board, infer_board, gmp_consensus, fill_timeline, registrar_info, to_date,
-                             NSE_HOLIDAYS)
+                             NSE_HOLIDAYS, drop_impossible_listing, drop_placeholder_dates)
 from fetch.sources import chittorgarh, investorgain, ipowatch, market, nse
 from fetch import history as history_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIPELINE_DAYS = 30
+UNSEEN_DAYS = 14                   # an unlisted issue no source has mentioned for this long has been pulled
+AWAITING_MAX_DAYS = 30             # listing follows about 3 trading days after the close; a month on, the date was missed
 SourceFn = Callable[[Http, date], list[dict]]
 
 # Lowest to highest priority per field group; a source not named ranks lowest.
@@ -92,11 +94,17 @@ def regroup(pool: dict[str, dict], partials: dict[str, list[tuple[str, dict]]]) 
             m = merge(m, {k: v for k, v in p.items() if k not in ("sources",)})
         m["id"] = rid
         reps[rid] = m
-    _rows, alias = dedupe(list(reps.values()))
+    _rows, alias = dedupe(list(reps.values()), set(pool))
+    groups: dict[str, list[str]] = {}
+    for rid in sorted(pool, key=lambda i: len(pool[i])):
+        groups.setdefault(alias.get(rid, rid), []).append(rid)
+    clean: dict[str, dict] = {}
+    for rids in groups.values():
+        clean.update(zip(rids, drop_placeholder_dates([pool[rid] for rid in rids])))
     new_pool: dict[str, dict] = {}
     for rid in sorted(pool, key=lambda i: len(pool[i])):
         k = alias.get(rid, rid)
-        row = dict(pool[rid], id=k)
+        row = dict(clean[rid], id=k)
         new_pool[k] = merge(new_pool[k], row) if k in new_pool else row
     for old, k in alias.items():
         if k in new_pool:
@@ -108,6 +116,15 @@ def regroup(pool: dict[str, dict], partials: dict[str, list[tuple[str, dict]]]) 
         if k != rid:
             new_pool.setdefault(k, {"id": k})
             new_pool[k]["aliases"] = sorted(set(new_pool[k].get("aliases") or []) | {rid})
+    for k, parts in new_parts.items():
+        prev = [new_pool[k]] if k in new_pool else []
+        kept = drop_placeholder_dates(prev + [p for _s, p in parts])
+        new_parts[k] = [(src, p) for (src, _p), p in zip(parts, kept[len(prev):])]
+        if prev:
+            new_pool[k] = kept[0]
+    for k, row in new_pool.items():
+        if k in (row.get("aliases") or []):
+            row["aliases"] = [a for a in row["aliases"] if a != k]
     return new_pool, new_parts, alias
 
 
@@ -138,9 +155,42 @@ def canonical_pool(rows: list[dict], today: date) -> dict[str, dict]:
             continue
         name = clean_name(r.get("name") or r["id"])
         nid = slugify(name, year_for(r, today)) if name else r["id"]
-        row = dict(r, id=nid, name=name or r.get("name"))
+        if nid.rsplit("-", 1)[0] == r["id"].rsplit("-", 1)[0]:
+            nid = r["id"]              # only the year moved (a December issue given a January listing date): keep the published id
+        row = drop_impossible_listing(dict(r, id=nid, name=name or r.get("name")))
         pool[nid] = merge(pool[nid], row) if nid in pool else row
     return pool
+
+
+def fill_from_history(pool: dict[str, dict], hist: dict) -> int:
+    """A row still waiting for its listing whose outcome is already in the history file takes
+    the listing from there (an issue listed only on BSE never gets a date from NSE's feed)."""
+    by: dict[str, dict] = {}
+    for h in hist.get("rows") or []:
+        if h.get("listing_date") and (h.get("listing") or {}).get("gain_pct") is not None:
+            for k in (h.get("id"), *(h.get("aliases") or [])):
+                by.setdefault(k, h)
+    n = 0
+    for rid, row in pool.items():
+        h = next((by[k] for k in (rid, *(row.get("aliases") or [])) if k in by), None)
+        cd, ld = to_date(row.get("close_date")), to_date((h or {}).get("listing_date"))
+        if h and not row.get("listing_date") and cd and ld and cd < ld <= cd + timedelta(days=60):
+            row["listing_date"], row["listing"] = h["listing_date"], dict(h["listing"])
+            n += 1
+    return n
+
+
+def stale_reason(row: dict, today: date, sources_ok: bool) -> str | None:
+    """Why an unlisted row should leave the pipeline (None: keep it)."""
+    if row.get("status") == "listed":
+        return None
+    cd = to_date(row.get("close_date"))
+    if row.get("status") == "closed" and cd and not row.get("listing_date") and cd < today - timedelta(days=AWAITING_MAX_DAYS):
+        return "closed long ago, no listing date"
+    seen = to_date(row.get("last_seen"))
+    if sources_ok and seen and seen < today - timedelta(days=UNSEEN_DAYS):
+        return "no source lists it any more"
+    return None
 
 
 def combine(prev: dict, partials: list[tuple[str, dict]]) -> dict:
@@ -272,6 +322,17 @@ def refresh(out_dir: str, today: date, *, cache: bool = True, sources: list[tupl
             row["registrar"] = reg
         row["flags"] = quality_flags(row, today)
         row["status"] = derive_status(row, today)
+    summary["from_history"] = fill_from_history(pool, hist)
+    lists_ok = all((summary["sources"].get(s) or {}).get("ok") for s in ("nse", "chittorgarh"))
+    for rid in list(pool):
+        row = pool[rid]
+        row["status"] = derive_status(row, today)
+        if rid in seen or not row.get("last_seen"):
+            row["last_seen"] = today.isoformat()
+        why = stale_reason(row, today, lists_ok)
+        if why:
+            dropped[why] = dropped.get(why, 0) + 1
+            del pool[rid]
     summary["dropped"] = dropped
 
     # ---- post-listing performance for recent listings (Yahoo; non-fatal, refreshed daily)

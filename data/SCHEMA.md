@@ -49,6 +49,8 @@ source that usually has some). `ok` is false only when an `error`-level issue ex
 | `min_investment` | number \| null | `lot_size * issue_price` (SME: one lot is the retail minimum; see RULES) |
 | `issue_size_cr` | number \| null | total issue, INR crore |
 | `fresh_issue_cr`, `ofs_cr` | number \| null | |
+| `last_seen` | date | last run in which any source mentioned the issue; an unlisted one unseen for 14 days is dropped |
+| `aliases` | string[] \| absent | other ids this IPO has had (merged duplicates) |
 | `sector` | string \| null | |
 | `pe_post_issue` | number \| null | |
 | `lead_managers` | string[] | |

@@ -434,6 +434,16 @@ def repair_history_years(hist: list[dict], row: dict) -> list[dict]:
     return list(out.values())
 
 
+def drop_impossible_listing(row: dict) -> dict:
+    """Shares cannot trade before bidding has closed. A listing date on or before the close
+    date is a source's mistake; unless a listing price backs it up it is removed, so the
+    issue is not shown as listed while it is still waiting."""
+    cd, ld = to_date(row.get("close_date")), to_date(row.get("listing_date"))
+    if cd and ld and ld <= cd and (row.get("listing") or {}).get("gain_pct") is None:
+        row["listing_date"] = None
+    return row
+
+
 def finalise_row(row: dict, today: date) -> dict:
     """Re-derive every computed field in place; safe to call after a merge.
 
@@ -485,6 +495,7 @@ def finalise_row(row: dict, today: date) -> dict:
                               "gain_pct": gain, "gain_basis": basis}
     else:
         row["listing"] = None
+    drop_impossible_listing(row)
     row["status"] = derive_status(row, today)
     if row.get("board"):
         row["min_lots"] = min_lots_for(row["board"])
@@ -682,9 +693,30 @@ def _completeness(row: dict) -> int:
     return n
 
 
+_PAGE_ID_RE = re.compile(r"/(?:ipo|gmp)/([^/?#]+)/(\d+)/?", re.I)
+
+
+def _page_ids(row: dict) -> set[tuple[str, str]]:
+    """(site, numeric page id) of the IPO's own pages: one page is one IPO."""
+    out = set()
+    for f in ("ipo_url", "gmp_url"):
+        m = _PAGE_ID_RE.search(str(row.get(f) or ""))
+        if m:
+            out.add((f, m.group(2)))
+    return out
+
+
+def _page_slugs(row: dict) -> set[str]:
+    return {m.group(1).lower() for f in ("ipo_url", "gmp_url") if (m := _PAGE_ID_RE.search(str(row.get(f) or "")))}
+
+
 def same_issue(a: dict, b: dict) -> bool:
-    """Two rows describe one IPO: same loose name key, or one key is a word-prefix of the
-    other and the bidding dates or prices agree, or the open date and issue price match."""
+    """Two rows describe one IPO: they point at the same IPO page; or the same loose name
+    key; or one key is a word-prefix of the other and the bidding dates or prices agree; or
+    the open date and issue price match. Two rows that agree on both bidding dates may
+    differ on the listing date: a tentative date often moves."""
+    if _page_ids(a) & _page_ids(b):
+        return True
     ka, kb = name_key(a.get("name")), name_key(b.get("name"))
     if not ka or not kb:
         return False
@@ -696,8 +728,18 @@ def same_issue(a: dict, b: dict) -> bool:
         return va == vb
 
     dates = [agree(f) for f in ("open_date", "close_date", "listing_date")]
-    if any(d is False for d in dates):
+    bidding_agrees = dates[0] is True and dates[1] is True
+    if any(d is False for d in dates[:2]) or (dates[2] is False and not bidding_agrees):
         return False
+    if bidding_agrees:
+        # 'Eco Fuel Systems' / 'Ecofuel Systems'; one exchange symbol; or a trade name next to the
+        # legal name ('OYO' / 'Oravel Stays') whose pages share a slug
+        if ka.replace(" ", "") == kb.replace(" ", ""):
+            return True
+        if a.get("symbol") and a.get("symbol") == b.get("symbol"):
+            return True
+        if _page_slugs(a) & _page_slugs(b) and agree("issue_price") is not False:
+            return True
     years = {str(r.get(f))[:4] for r in (a, b) for f in ("open_date", "close_date", "listing_date") if r.get(f)}
     if ka == kb:
         return len(years) <= 1 or any(d is True for d in dates)
@@ -709,14 +751,36 @@ def same_issue(a: dict, b: dict) -> bool:
             and shorter.split()[0] == longer.split()[0])
 
 
-def preferred_id(rows: list[dict]) -> str:
-    """Deterministic id for a merged group: a row carrying an exchange symbol, then the
-    longest (legal) name, then the alphabetically first id."""
-    return sorted(rows, key=lambda r: (0 if r.get("symbol") else 1, -len(name_key(r.get("name")).split()),
+def preferred_id(rows: list[dict], published: set[str] | None = None) -> str:
+    """Deterministic id for a merged group: an id already published (people's watchlists and
+    "I applied" ticks hold it), a row carrying an exchange symbol, then the longest (legal)
+    name, then the alphabetically first id."""
+    return sorted(rows, key=lambda r: (0 if r["id"] in (published or ()) else 1, 0 if r.get("symbol") else 1, -len(name_key(r.get("name")).split()),
                                        -len(str(r.get("name") or "")), r["id"]))[0]["id"]
 
 
-def dedupe(rows: list[dict]) -> tuple[list[dict], dict[str, str]]:
+_DATE_FIELDS = ("open_date", "close_date", "allotment_date", "refund_date", "demat_date", "listing_date")
+
+
+def drop_placeholder_dates(rows: list[dict]) -> list[dict]:
+    """Rows of one IPO, with a far-off placeholder opening date removed. Before an issue is
+    announced Chittorgarh shows a date months away; once any row has the real bidding
+    window, an opening date more than a month after it closed cannot be right."""
+    closes = [d for r in rows if r.get("open_date") and (d := to_date(r.get("close_date")))]
+    closes += [d for r in rows if (r.get("listing") or {}).get("gain_pct") is not None and (d := to_date(r.get("listing_date")))]
+    if not closes:
+        return rows
+    real = min(closes)
+    out = []
+    for r in rows:
+        od = to_date(r.get("open_date"))
+        if od and od > real + timedelta(days=30):
+            r = {k: v for k, v in r.items() if k not in _DATE_FIELDS}
+        out.append(r)
+    return out
+
+
+def dedupe(rows: list[dict], published: set[str] | None = None) -> tuple[list[dict], dict[str, str]]:
     """Merge rows that are the same IPO (see `same_issue`). The most complete row is the
     base and the others fill its gaps. Returns (rows, {dropped id: kept id}) and records
     the dropped ids under `aliases` on the kept row."""
@@ -733,8 +797,8 @@ def dedupe(rows: list[dict]) -> tuple[list[dict], dict[str, str]]:
         if len(g) == 1:
             out.append(g[0])
             continue
-        keep = preferred_id(g)
-        ordered = sorted(g, key=_completeness)              # least complete first, most complete last wins
+        keep = preferred_id(g, published)
+        ordered = sorted(drop_placeholder_dates(g), key=_completeness)              # least complete first, most complete last wins
         merged: dict = {}
         for r in ordered:
             merged = merge(merged, r)
@@ -851,6 +915,9 @@ NSE_HOLIDAYS = {
     "2026-01-15", "2026-01-26", "2026-02-15", "2026-03-03", "2026-03-21", "2026-03-26", "2026-03-31",
     "2026-04-03", "2026-04-14", "2026-05-01", "2026-05-28", "2026-06-26", "2026-08-15", "2026-09-14",
     "2026-10-02", "2026-10-20", "2026-11-08", "2026-11-10", "2026-11-24", "2026-12-25",
+    # 2027: NSE circular NSE/CMTR/78111 of 2026-12-22 (weekday closures)
+    "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14", "2027-04-15", "2027-04-19",
+    "2027-05-17", "2027-06-16", "2027-10-29",
 }
 
 
