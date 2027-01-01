@@ -36,7 +36,7 @@ from fetch.normalize import (canonical_row, finalise_row, merge, derive_status, 
                              subscription_day, quality_flags, within_days, strip_empty_groups, junk_reason, clean_name, year_for,
                              dedupe, resolve_board, infer_board, gmp_consensus, fill_timeline, registrar_info, to_date,
                              NSE_HOLIDAYS, drop_impossible_listing, drop_placeholder_dates)
-from fetch.sources import chittorgarh, investorgain, ipowatch, market, nse
+from fetch.sources import chittorgarh, investorgain, market, nse
 from fetch import history as history_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +62,8 @@ def default_sources() -> list[tuple[str, SourceFn]]:
         ("chittorgarh", chittorgarh.fetch),
         ("chittorgarh_tracker", lambda http, today: chittorgarh.fetch_trackers(http, chittorgarh.tracker_years(today), today)),
         ("investorgain", investorgain.fetch),
-        ("ipowatch", ipowatch.fetch),
+        # fetch/sources/ipowatch.py is no longer read: its one unique figure was the grey-market
+        # premium, which the site took down after SEBI's advisories of 23 Nov and 16 Dec 2026
     ]
 
 
@@ -131,7 +132,7 @@ def regroup(pool: dict[str, dict], partials: dict[str, list[tuple[str, dict]]]) 
 def update_source_status(prev: dict, summary_sources: dict, now: str) -> dict:
     """{name: {ok, last_ok_at, rows, typical_rows, last_note}} carried across runs, so the
     health check can tell a source that has been silent for a day from one blip."""
-    out = {k: dict(v) for k, v in (prev or {}).items() if isinstance(v, dict)}
+    out = {k: dict(v) for k, v in (prev or {}).items() if isinstance(v, dict) and k in summary_sources}   # a retired source is not "stale"
     for name, v in summary_sources.items():
         st = out.get(name, {"ok": False, "last_ok_at": None, "rows": 0, "typical_rows": None})
         st["ok"] = bool(v.get("ok"))

@@ -1,8 +1,8 @@
 # IPO Radar — Privacy Policy
 
-_Last updated: 25 December 2026_
+_Last updated: 1 January 2027_
 
-IPO Radar is an Android app (published by Layerbit) that shows information about Indian IPOs: dates, grey-market premium, subscription figures and a model's estimate of listing-day outcomes. This policy explains what the app does with information. The short version: **the app collects nothing about you.**
+IPO Radar is an Android app (published by Layerbit) that shows information about Indian IPOs: dates, subscription figures and a model's estimate of listing-day outcomes. This policy explains what the app does with information. The short version: **the app collects nothing about you.**
 
 ## What the app collects
 

@@ -27,7 +27,7 @@ The page (`site/app.js`) has five screens: Today, IPOs (with a full page per IPO
 
 ## How it is honest
 
-* **GMP is one input, not the answer.** The grey market premium is an unofficial dealer quote. It is clipped, trended, and combined with subscription figures, board, issue size and market momentum.
+* **GMP is one input, not the answer.** Since mid-December 2026 the sites this project reads no longer publish it (SEBI advisories of 23 Nov and 16 Dec 2026), so new issues are scored on demand, size, board and market mood; older rows keep their quotes. The grey market premium is an unofficial dealer quote. It is clipped, trended, and combined with subscription figures, board, issue size and market momentum.
 * **Probabilities are calibrated, or say they are not.** Until `data/history.json` holds 120 listings with outcomes, the model runs on *documented prior weights* (`model/prior.py`) and the page says so in orange. After that, every refresh fits a ridge-penalised logistic regression shrunk toward those priors and reports **out-of-sample** AUC, Brier score and a reliability diagram (5-fold cross-validation).
 * **Allotment is a lottery and the page does the arithmetic.** When retail is oversubscribed, every applicant gets at most one minimum lot by computerised lottery, so the chance is roughly 1 ÷ (retail times subscribed) whether you bid one lot or ten. Expected value = that chance × net profit on one lot.
 * **Costs are real.** Defaults match a discount broker's delivery sell (0.1% STT, exchange and SEBI charges, GST, ₹15.34 DP charge) and 20% STCG plus cess; change the preset to your broker.

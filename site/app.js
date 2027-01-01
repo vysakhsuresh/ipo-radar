@@ -160,6 +160,12 @@
   const vlabel = (tier) => t((VERDICT[tier] || VERDICT.nodata).label);
   const vline = (tier) => t((VERDICT[tier] || VERDICT.nodata).line);
   function verdictPill(tier, big) { return el('span', { class: 'verdict ' + (tier || 'nodata') + (big ? ' lg' : '') }, el('span', { class: 'dot' }), vlabel(tier)); }
+  // Once bidding has closed nobody can act on "Apply": say so, and keep our call as a small note.
+  function callBox(r, big) {
+    const tier = tierOf(r);
+    if (r.st !== 'closed') return verdictPill(tier, big);
+    return el('div', { class: 'call-was' }, el('span', { class: 'tag' + (big ? ' lg' : '') }, t('Bidding closed')), tier === 'nodata' ? null : el('span', { class: 'small muted', text: t('Our call was: {v}', { v: vlabel(tier) }) }));
+  }
   function oddsWords(p) { if (!fin(p)) return ''; if (p >= 0.95) return t('almost every'); if (p <= 0.05) return t('almost no'); return t('about {n} in 10', { n: Math.max(1, Math.round(p * 10)) }); }
   function allotText(p) { if (!fin(p)) return '–'; if (p >= 0.999) return t('Everyone'); const n = 1 / p; return t('1 in {n}', { n: n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, '') }); }
 
@@ -248,8 +254,24 @@
       if (D.params) { try { score = S.scoreIpo(eff, D.params, D.live.market || {}, COSTS, TODAY); } catch (e) { score = null; } }
       return { ipo, eff, score, st: eff.status, edited: !!UI.edits[ipo.id] };
     });
-    BYID = new Map(SCORED.map(r => [r.ipo.id, r]));
+    BYID = new Map();
+    for (const r of SCORED) for (const a of r.ipo.aliases || []) BYID.set(a, r);   // an id this IPO had before two copies were merged
+    for (const r of SCORED) BYID.set(r.ipo.id, r);
+    adoptIds();
     refreshExpectations();
+  }
+  // Stars, "I applied" ticks and past checks follow an IPO whose id changed.
+  function adoptIds() {
+    const now = (id) => { const r = BYID.get(id); return r ? r.ipo.id : id; };
+    const w = [...WATCH], w2 = [...new Set(w.map(now))];
+    if (w.join() !== w2.join()) { WATCH.clear(); w2.forEach(x => WATCH.add(x)); store('watch', w2); call('setWatchlist', JSON.stringify(w2)); }
+    if (JOURNAL.some(e => e && now(e.id) !== e.id)) {
+      const seen = new Map();
+      for (const e of JOURNAL) { const id = now(e.id), had = seen.get(id); if (!had || (!fin(had.allotted) && fin(e.allotted))) seen.set(id, Object.assign({}, e, { id })); }
+      JOURNAL = [...seen.values()]; store('journal', JOURNAL);
+      call('setApplied', JSON.stringify(JOURNAL.filter(e => !fin(e.allotted)).map(e => ({ id: e.id, name: e.name, allot: allotOf(e) }))));
+    }
+    for (const c of CHECKS) if (c && c.id) c.id = now(c.id);
   }
   const tierOf = (r) => (r.score && r.score.verdict ? r.score.verdict.tier : 'nodata');
   const isLive = (r) => r.st === 'open' || r.st === 'upcoming';
@@ -257,14 +279,28 @@
   const gmpPct = (r) => (r.score && r.score.flags && r.score.flags.includes('gmp_unquoted')) ? null : S.gmpPctOf(r.eff);
   const trackRow = (id) => (D.track && Array.isArray(D.track.rows) ? D.track.rows.find(x => x.id === id) : null);
   const boardName = (b) => (b === 'sme' ? t('SME') : t('Mainboard'));
-  const statusName = (st) => t(({ open: 'Open now', upcoming: 'Upcoming', closed: 'Awaiting listing', listed: 'Listed' })[st] || 'Upcoming');
+  // Between the last bidding day and listing there are two waits. Registrars usually publish in
+  // the evening of result day, so the result counts as out from 7 pm India time (when the
+  // reminder also goes out); the wording stays "should be" because we cannot see their pages.
+  const RESULT_HOUR = 19;
+  const istHour = () => new Date(Date.now() + 5.5 * 3600e3).getUTCHours();
+  function phaseOf(r) {
+    if (r.st !== 'closed') return r.st;
+    const al = timeline(r.eff)[2].d;
+    return al && (al < TODAY || (al === TODAY && istHour() >= RESULT_HOUR)) ? 'result' : 'wait';
+  }
+  const PHASE = { open: 'Open now', upcoming: 'Upcoming', wait: 'Result awaited', result: 'Result should be out', listed: 'Listed' };
+  const statusName = (r) => t(PHASE[phaseOf(r)] || 'Upcoming');
+  const phaseKey = () => TODAY + (istHour() >= RESULT_HOUR ? 'e' : 'd');
   function rankLive(a, b) {
     const sa = a.st === 'open' ? 0 : 1, sb = b.st === 'open' ? 0 : 1;
     return (TIER_ORDER[tierOf(a)] - TIER_ORDER[tierOf(b)]) || (sa - sb) || ((b.score && b.score.p_up || 0) - (a.score && a.score.p_up || 0));
   }
 
   // ----------------------------------------------------- dates & steps ---
-  function nextWorkday(iso, n) { let d = iso, k = 0; while (k < n) { d = addDays(d, 1); const w = new Date(utc(d)).getUTCDay(); if (w !== 0 && w !== 6) k++; } return d; }
+  // weekday market closures of 2027 (NSE circular CMTR78111); only used when the data has no date of its own
+  const HOLIDAYS = new Set(['2027-01-26', '2027-03-10', '2027-03-22', '2027-03-26', '2027-04-14', '2027-04-15', '2027-04-19', '2027-05-17', '2027-06-16', '2027-10-29']);
+  function nextWorkday(iso, n) { let d = iso, k = 0; while (k < n) { d = addDays(d, 1); const w = new Date(utc(d)).getUTCDay(); if (w !== 0 && w !== 6 && !HOLIDAYS.has(d)) k++; } return d; }
   function timeline(i) {
     const c = isIso(i.close_date) ? i.close_date.slice(0, 10) : null;
     const est = !!i.timeline_estimated;
@@ -330,7 +366,7 @@
       const pl = i.post_listing; if (pl && fin(pl.last_price) && i.issue_price) { const now = 100 * (pl.last_price / i.issue_price - 1); add(t('Today it trades at'), el('b', { class: now > 0 ? 'good' : 'bad', text: ' ₹' + pl.last_price + ' (' + pct(now, 1) + ')' }), t('against the issue price.')); }
       return p;
     }
-    if (!s || !fin(s.p_up)) { add(vline('nodata')); if (st === 'upcoming') add(t('We will have a first read once a grey-market price or demand figures appear.')); return p; }
+    if (!s || !fin(s.p_up)) { add(vline('nodata')); if (st === 'upcoming') add(t('We will have a first read once people start bidding and demand figures appear.')); return p; }
     add(t('Of 10 IPOs that looked like this one,'), el('b', null, ' ' + t('about {n}', { n: Math.max(0, Math.min(10, Math.round(s.p_up * 10))) }) + ' '), t('ended their first day above the issue price.'));
     const inv = minInvest(r);
     if (s.gain && inv) {
@@ -338,9 +374,9 @@
       add(t('If you get shares, the most likely result is'), el('b', { class: net >= 0 ? 'good' : 'bad', text: ' ' + inr(net, { plus: true }) + ' ' }), t('on {inv} after charges and tax.', { inv: inr(inv) }));
     }
     const al = s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : null;
-    if (al !== null) add(al >= 0.999 ? t('Everyone who applies gets shares right now.') : t('Shares go by lottery: roughly {a} applicants gets them.', { a: allotText(al) }));
+    if (al !== null) add(al >= 0.999 ? (st === 'closed' ? t('Everyone who applied should get shares.') : t('Everyone who applies gets shares right now.')) : t('Shares go by lottery: roughly {a} applicants gets them.', { a: allotText(al) }));
     else if (st === 'upcoming' || st === 'open') add(t('Your chance of getting shares will show once retail demand is known.'));
-    add(el('b', null, vline(tierOf(r))));
+    if (st !== 'closed') add(el('b', null, vline(tierOf(r))));
     return p;
   }
 
@@ -349,11 +385,11 @@
   function ipoCard(r) {
     const i = r.eff, s = r.score, st = r.st, tier = tierOf(r);
     const card = el('div', { class: 'card tap ipo' + (st === 'listed' ? ' listed' : ''), 'data-id': i.id, onclick: () => openIpo(i.id) });
-    const tags = el('div', { class: 'meta' }, el('span', { class: 'tag ' + (i.board === 'sme' ? 'sme' : 'main'), text: boardName(i.board) }), el('span', { class: 'tag' + (st === 'open' ? ' open' : ''), text: statusName(st) }), WATCH.has(i.id) ? el('span', { class: 'tag gold' }, '★ ' + t('Watching')) : null, r.edited ? el('span', { class: 'tag', text: t('your numbers') }) : null);
+    const tags = el('div', { class: 'meta' }, el('span', { class: 'tag ' + (i.board === 'sme' ? 'sme' : 'main'), text: boardName(i.board) }), el('span', { class: 'tag' + (st === 'open' ? ' open' : ''), text: statusName(r) }), WATCH.has(i.id) ? el('span', { class: 'tag gold' }, '★ ' + t('Watching')) : null, r.edited ? el('span', { class: 'tag', text: t('your numbers') }) : null);
     const lg = st === 'listed' && i.listing && fin(i.listing.gain_pct) ? Number(i.listing.gain_pct) : null;
-    card.append(el('div', { class: 'top' }, el('div', { class: 'grow' }, el('button', { type: 'button', class: 'nm nm-btn', onclick: (ev) => { ev.stopPropagation(); openIpo(i.id); } }, i.name), tags, st === 'listed' ? null : el('div', { class: 'vrow' }, verdictPill(tier))), st === 'listed' ? null : ringEl(s && s.p_up)));
+    card.append(el('div', { class: 'top' }, el('div', { class: 'grow' }, el('button', { type: 'button', class: 'nm nm-btn', onclick: (ev) => { ev.stopPropagation(); openIpo(i.id); } }, i.name), tags, st === 'listed' ? null : el('div', { class: 'vrow' }, callBox(r))), st === 'listed' ? null : ringEl(s && s.p_up)));
     if (st !== 'listed') {
-      card.append(el('div', { class: 'say', text: s && fin(s.p_up) ? t('{o} similar IPOs listed above their price.', { o: cap(oddsWords(s.p_up)) }) + ' ' + vline(tier) : vline(tier) }));
+      card.append(el('div', { class: 'say', text: s && fin(s.p_up) ? t('{o} similar IPOs listed above their price.', { o: cap(oddsWords(s.p_up)) }) + (st === 'closed' ? '' : ' ' + vline(tier)) : vline(tier) }));
       const inv = minInvest(r), al = s && s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : null;
       card.append(el('div', { class: 'kpis' },
         kpi(t('You need'), inv ? inrShort(inv) : '–'),
@@ -366,10 +402,20 @@
         kpi(t('Now'), now !== null ? pct(now, 1) : '–', now === null ? '' : now > 0 ? 'good' : 'bad'),
         kpi(t('We said'), tr ? vlabel(tr.verdict_tier) : (s ? pct0(s.p_up) : '–'), tr ? 'txt' : '')));
     }
+    if (st !== 'listed') { const pl = progressLine(r); if (pl) card.append(pl); }
     const due = dueInfo(r);
     card.append(el('div', { class: 'due' + (due.hot ? ' hot' : '') }, icon('clock'), due.t));
     const acts = ipoActs(r); if (acts) card.append(acts);
     return card;
+  }
+  // Open → Closed → Result → Listed, with the date under each step.
+  function progressLine(r) {
+    const tl = timeline(r.eff), ph = phaseOf(r), at = { upcoming: 0, open: 1, wait: 2, result: 3, listed: 4 }[ph];
+    const steps = [[t('Opens'), tl[0]], [t('Closes'), tl[1]], [t('Result'), tl[2]], [t('Lists'), tl[4]]];
+    if (!steps.some(x => x[1].d)) return null;
+    const short = (x) => (x.d ? (x.est ? '~' : '') + dshort(x.d) : '–');
+    return el('ol', { class: 'prog', 'aria-label': t('Progress: {s}', { s: statusName(r) }) }, ...steps.map(([lab, x], k) =>
+      el('li', { class: k < at ? 'done' : k === at ? 'now' : '', 'aria-current': k === at ? 'step' : null }, el('span', { class: 'pd', 'aria-hidden': 'true' }), el('span', { class: 'pl', text: lab }), el('span', { class: 'pv num', text: short(x) }))));
   }
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -622,9 +668,17 @@
   }
 
   // ---------------------------------------------------------------- list ---
-  const STATUS_FILTERS = [['active', 'Active'], ['open', 'Open now'], ['upcoming', 'Upcoming'], ['closed', 'Awaiting listing'], ['listed', 'Listed'], ['watch', 'Watchlist'], ['all', 'All']];
+  const STATUS_FILTERS = [['active', 'Current'], ['open', 'Open now'], ['upcoming', 'Upcoming'], ['closed', 'Awaiting listing'], ['wait', 'Result awaited'], ['result', 'Result out'], ['listed', 'Listed'], ['watch', 'Watchlist'], ['all', 'All']];
   const SORTS = [['smart', 'Best first'], ['chance', 'Highest chance of gain'], ['worth', 'Most worth per application'], ['date', 'By date']];
-  function inStatus(r, f) { return f === 'all' || (f === 'active' ? r.st !== 'listed' : f === 'watch' ? WATCH.has(r.ipo.id) : r.st === f); }
+  const STATUS_HELP = {
+    active: 'Everything that has not listed yet: open, upcoming, and waiting for a result or listing.',
+    open: 'You can apply today.', upcoming: 'Bidding has not started yet.',
+    closed: 'Bidding is over, but the shares are not trading yet.',
+    wait: 'Bidding is over. The share lottery result is not out yet.',
+    result: 'The lottery result should be out. Check if you got shares; trading has not started yet.',
+    listed: 'The shares are trading on the stock exchange.', watch: 'IPOs you starred.', all: 'Every IPO we have, listed ones from the last 30 days included.',
+  };
+  function inStatus(r, f) { return f === 'all' || ((f === 'wait' || f === 'result') ? phaseOf(r) === f : (f === 'active' ? r.st !== 'listed' : f === 'watch' ? WATCH.has(r.ipo.id) : r.st === f)); }
   function matchQ(r) { const q = UI.q.trim().toLowerCase(); return !q || r.eff.name.toLowerCase().includes(q); }
   function listRows() {
     let rows = SCORED.filter(r => (UI.board === 'all' || r.eff.board === UI.board) && inStatus(r, UI.status) && matchQ(r));
@@ -659,10 +713,12 @@
     const onBoard = SCORED.filter(r => UI.board === 'all' || r.eff.board === UI.board);
     const chips = el('div', { class: 'chips', role: 'group', 'aria-label': t('Filter by status') });
     for (const [k, lab] of STATUS_FILTERS) {
+      if (k === 'closed' && UI.status !== 'closed') continue;   // reached from Today; its two halves have chips of their own
       const n = onBoard.filter(r => inStatus(r, k)).length;
       chips.append(el('button', { type: 'button', class: 'chip-btn', 'aria-pressed': UI.status === k ? 'true' : 'false', onclick: () => { UI.status = k; renderIpos(); } }, t(lab), el('span', { class: 'n', text: String(n) })));
     }
     host.append(chips);
+    host.append(el('p', { class: 'small ink2 st-help' }, t(STATUS_HELP[UI.status]), ' ', qmark('status')));
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': t('Board') });
     for (const [k, lab] of [['all', 'All'], ['mainboard', 'Mainboard'], ['sme', 'SME']]) seg.append(el('button', { type: 'button', 'aria-pressed': UI.board === k ? 'true' : 'false', onclick: () => { UI.board = k; renderIpos(); } }, t(lab)));
     const sortBtn = el('button', { type: 'button', class: 'btn sm', onclick: () => pickSheet(t('Sort'), SORTS.map(([k, l]) => [k, t(l)]), UI.sort, (v) => { UI.sort = v; renderIpos(); }) }, icon('list'), t((SORTS.find(s => s[0] === UI.sort) || SORTS[0])[1]));
@@ -688,10 +744,10 @@
     const i = r.eff, s = r.score, st = r.st, tier = tierOf(r);
     // hero
     const hero = el('div', { class: 'card hero' });
-    hero.append(el('div', { class: 'meta row wrapf', style: 'gap:6px' }, el('span', { class: 'tag ' + (i.board === 'sme' ? 'sme' : 'main'), text: boardName(i.board) }), el('span', { class: 'tag' + (st === 'open' ? ' open' : ''), text: statusName(st) }), i.exchange ? el('span', { class: 'tag', text: i.exchange }) : null, r.edited ? el('span', { class: 'tag gold', text: t('your numbers') }) : null));
+    hero.append(el('div', { class: 'meta row wrapf', style: 'gap:6px' }, el('span', { class: 'tag ' + (i.board === 'sme' ? 'sme' : 'main'), text: boardName(i.board) }), el('span', { class: 'tag' + (st === 'open' ? ' open' : ''), text: statusName(r) }), i.exchange ? el('span', { class: 'tag', text: i.exchange }) : null, r.edited ? el('span', { class: 'tag gold', text: t('your numbers') }) : null));
     hero.append(el('h1', { class: 'nm', text: i.name }));
     if (i.about) hero.append(el('p', { class: 'about', text: i.about }));
-    if (st !== 'listed') hero.append(el('div', { class: 'verdict-box' }, ringEl(s && s.p_up, true), el('div', { class: 'stack', style: 'gap:6px' }, el('div', null, verdictPill(tier, true)), el('div', { class: 'small ink2', text: s && fin(s.p_up) ? t('Chance of ending day one above the issue price') : '' }), s && s.verdict.gamble ? el('button', { type: 'button', class: 'tag ' + (s.verdict.gamble === 'sure' ? 'crit' : 'gold'), 'data-term': 'gamble', style: 'justify-self:start;border:0' }, s.verdict.gamble === 'sure' ? t('Sure gamble') : t('Possible gamble')) : null)));
+    if (st !== 'listed') hero.append(el('div', { class: 'verdict-box' }, ringEl(s && s.p_up, true), el('div', { class: 'stack', style: 'gap:6px' }, el('div', null, callBox(r, true)), el('div', { class: 'small ink2', text: s && fin(s.p_up) ? t('Chance of ending day one above the issue price') : '' }), s && s.verdict.gamble ? el('button', { type: 'button', class: 'tag ' + (s.verdict.gamble === 'sure' ? 'crit' : 'gold'), 'data-term': 'gamble', style: 'justify-self:start;border:0' }, s.verdict.gamble === 'sure' ? t('Sure gamble') : t('Possible gamble')) : null)));
     hero.append(plainSummary(r));
     const due = dueInfo(r); hero.append(el('div', { class: 'ipo' }, el('div', { class: 'due' + (due.hot ? ' hot' : '') }, icon('clock'), due.t)));
     const on = WATCH.has(i.id);
@@ -819,7 +875,7 @@
   function gmpSection(r, g) {
     const i = r.eff, gm = i.gmp || {}, sec = section(t('Grey-market premium (unofficial)'));
     sec.append(el('p', { class: 'small ink2' }, t('What unofficial dealers pay over the issue price before listing.'), ' ', termBtn('gmp', t('Read the caveats'))));
-    if (g === null) { sec.append(el('p', { class: 'muted', text: r.score && r.score.flags.includes('gmp_unquoted') ? t('Nobody is quoting a premium for this IPO.') : t('No premium quote yet.') })); return sec; }
+    if (g === null) { sec.append(el('p', { class: 'muted', text: r.score && r.score.flags.includes('gmp_unquoted') ? t('Nobody is quoting a premium for this IPO.') : t('The sites we read no longer show this premium: in late 2026 SEBI, the market regulator, asked the industry to stop publishing it. Our chance now rests on the demand figures and the issue itself.') })); return sec; }
     sec.append(el('div', { class: 'facts' }, fact(t('Premium now'), pct(g, 1), fin(gm.rs) ? t('₹{r} a share', { r: gm.rs }) + (gm.as_of ? ' · ' + dshort(gm.as_of) : '') : '', g > 0 ? 'good' : 'bad'), fact(t('Implied listing price'), fin(gm.rs) && i.issue_price ? '₹' + (Number(i.issue_price) + Number(gm.rs)) : '–', t('if the premium holds'))));
     const hist = S.gmpHistoryOf(i);
     if (hist.length >= 2) sec.append(el('div', null, el('div', { class: 'small ink2', text: t('Premium over the last {n} quotes', { n: Math.min(12, hist.length) }) }), sparkline(hist.slice(-12))));
@@ -851,7 +907,7 @@
     if (i.anchor && cr(i.anchor.amount_cr)) m.append(line(termBtn('anchor', t('Raised from anchor investors')), cr(i.anchor.amount_cr)));
     if (i.anchor && isIso(i.anchor.lockin_50pct_date)) m.append(line(t('Anchor lock-in ends (half / rest)'), dshort(i.anchor.lockin_50pct_date) + ' / ' + dshort(i.anchor.lockin_rest_date)));
     if (i.face_value) m.append(line(t('Face value'), '₹' + i.face_value));
-    if (i.registrar && i.registrar.name) m.append(line(t('Registrar'), i.registrar.name));
+    if (i.registrar && i.registrar.name) { const ln = line(t('Registrar'), i.registrar.name); ln.lastChild.classList.add('wrap'); m.append(ln); }
     if (!m.children.length) m.append(el('p', { class: 'muted', text: t('Details not captured yet.') }));
     sec.append(m);
     return sec;
@@ -1061,7 +1117,7 @@
   // (non-<select>) company list the person picks from themselves.
   const REGISTRARS = [
     { key: 'kfin', re: 'kfin|karvy', name: 'KFin Technologies', short: 'KFintech', url: 'https://ipostatus.kfintech.com/',
-      form: { panPick: ['input[type=radio][value="PAN"]'], pan: ['#outlined-start-adornment'], ipo: [], ipoCustom: ['[role=combobox]', '.MuiSelect-select'] } },
+      form: { panPick: ['input[type=radio][value="PAN"]'], pan: ['#outlined-start-adornment'], ipo: [], ipoCustom: ['[role=combobox]', '.MuiSelect-select'], ipoOpts: '[role=listbox] [role=option]' } },
     { key: 'mufg', re: 'link\\s*intime|mufg|in\\.mpms', name: 'MUFG Intime India (Link Intime)', short: 'MUFG Intime', url: 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html',
       form: { panPick: ['input[type=radio][value="PAN"]'], pan: ['#txtStat'], ipo: ['#ddlCompany'] } },
     { key: 'bigshare', re: 'bigshare', name: 'Bigshare Services', short: 'Bigshare', url: 'https://ipo.bigshareonline.com/IPO_Status.html',
@@ -1125,14 +1181,12 @@
     if (ipoPick && !ipoPick.checked) ipoPick.click();   // e.g. BSE's "Equity", which loads the list
     let sel = q(cfg.ipo);
     if (!sel) sel = [...document.querySelectorAll('select')].find(s => s.options.length > 1 && /compan|issue|ipo|scrip/i.test(s.id + ' ' + s.name + ' ' + (s.options[0] ? s.options[0].text : '')));
-    if (ipo && sel && sel.tagName === 'SELECT') {
-      const norm = (s) => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(limited|ltd|private|pvt|the|ipo|sme|india|co|company|and)\b/g, ' ').replace(/\s+/g, ' ').trim();
-      const want = norm(ipo).split(' ').filter(w => w.length > 1);
+    const norm = (s) => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(limited|ltd|private|pvt|the|ipo|sme|india|co|company|and)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = (x) => norm(x).split(' ').filter(w => w.length > 1), want = words(ipo || '');
+    const match = (items) => {   // the one entry that is clearly this IPO, or null
       let best = null, bs = 0, second = 0;
-      for (const o of sel.options) {
-        if (!o.value || /^-*\s*(select|choose)/i.test(o.text.trim())) continue;
-        out.options++;
-        const got = norm(o.text).split(' ').filter(w => w.length > 1);
+      for (const o of items) {
+        const got = words(o.text);
         if (!got.length || !want.length) continue;
         const common = want.filter(w => got.includes(w)).length;
         // "Ecofuel Systems" and "ECO FUEL SYSTEMS" are the same name with a space moved
@@ -1140,11 +1194,31 @@
         const sc = want.join('') === got.join('') ? 1 : got.length === 1 && got[0].length >= 5 && want.join('').startsWith(got[0]) ? 0.9 : common / Math.max(want.length, got.length);
         if (sc > bs) { second = bs; bs = sc; best = o; } else if (sc > second) second = sc;
       }
-      if (best && bs >= 0.6 && bs - second >= 0.2) {
+      return best && bs >= 0.6 && bs - second >= 0.2 ? best : null;
+    };
+    const drawn = q(cfg.ipoCustom);
+    if (ipo && sel && sel.tagName === 'SELECT') {
+      const items = [...sel.options].filter(o => o.value && !/^-*\s*(select|choose)/i.test(o.text.trim())), best = match(items);
+      out.options = items.length;
+      if (best) {
         out.ipoText = best.text.trim();
         if (sel.value === best.value) out.ipo = 'already'; else { setVal(sel, best.value); out.ipo = 'selected'; if (cfg.scroll) sel.scrollIntoView({ block: 'center' }); }
       } else out.ipo = out.options ? 'nomatch' : 'nolist';   // an empty list is usually still loading
-    } else if (ipo && q(cfg.ipoCustom)) out.ipo = 'custom';
+    } else if (ipo && drawn && cfg.ipoOpts) {
+      // A drawn list (KFintech): a press opens it and its entries exist only while it is open.
+      // If they are not there yet, "nolist" makes the app try again shortly.
+      const shown = String(drawn.innerText || '').replace(/[\u200b\s]+/g, ' ').trim();
+      const items = () => [...document.querySelectorAll(cfg.ipoOpts)].map(n => ({ n, text: n.innerText || n.textContent || '' }));
+      if (shown) { out.ipoText = shown; out.ipo = match([{ text: shown }]) ? 'already' : 'custom'; }   // never change what the person chose
+      else {
+        let list = items();
+        if (!list.length) { drawn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, view: window })); list = items(); }
+        out.options = list.length;
+        const best = match(list);
+        if (best) { best.n.click(); out.ipoText = best.text.trim(); out.ipo = 'selected'; }
+        else if (list.length) { const m = list[0].n.closest('[role=listbox]'); m.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); out.ipo = 'nomatch'; }
+      }
+    } else if (ipo && drawn) out.ipo = 'custom';
     // 3. the PAN itself
     if (pan) {
       let f = q(cfg.pan);
@@ -1744,6 +1818,7 @@
   const TERMS = {
     howto: { t: 'How to read this app in 1 minute', d: ['Every IPO gets one coloured label: Apply, Leaning yes, 50-50 gamble, Avoid or Too early. Start there; it already weighs everything else.', 'The ring shows the chance of a listing gain. 70% means that out of ten IPOs that looked like this one, about seven ended their first day above the issue price, and three did not.', '“Get shares” is your chance in the share lottery. In a popular IPO most people get nothing and their money is simply unblocked a few days later. “1 in 7” means one applicant in seven gets shares.', '“Worth per application” puts it all together: the average profit one application brings after broker charges and tax, counting the times you get nothing.', 'Tap any IPO for its dates, the money, the demand and the reasons. Tap any underlined word or ? for its meaning.'] },
     verdicts: { t: 'The labels', d: ['Apply: the odds are clearly on your side and nothing is flashing red.', 'Leaning yes: good odds with one caveat, or a strong early read before demand figures exist.', '50-50 gamble: about as likely to list down as up.', 'Avoid: the odds are against you before you start.', 'Too early: wait for the demand figures on the last bidding day.', 'Not enough info: no premium quote and no demand figures yet.'] },
+    status: { t: 'What each status means', d: ['Upcoming: bidding has not started yet.', 'Open now: you can apply today, until 5 pm on the last day.', 'Result awaited: bidding is over and the share lottery is being done. It usually takes one working day.', 'Result should be out: registrars usually publish by the evening of result day, so we show this from 7 pm. Some are late; if yours is not there yet, try again in an hour or two.', 'Listed: the shares are trading on the stock exchange.', 'Current is everything that has not listed yet.'] },
     chance: { t: 'Chance of a listing gain', d: ['How likely the IPO is to close its first trading day above the issue price. It comes from a model that learned from past Indian listings.', '70% does not mean you will make 70%. It means about 7 in 10 IPOs that looked like this one listed up.'] },
     gain: { t: 'Listing gain', d: ['The difference between the IPO price you paid and the price at the end of the first trading day. A 10% gain on ₹15,000 of shares is ₹1,500 before charges and tax.'] },
     gmp: { t: 'Grey-market premium (GMP)', d: ['Before an IPO lists, some dealers informally trade its shares among themselves. The extra they pay over the issue price is the grey-market premium.', 'It is a hint of demand, nothing more: unofficial, unregulated, sometimes stale, and for small IPOs easy to push around. We treat it as one input among several, never as the answer.'] },
@@ -1769,7 +1844,7 @@
     demat: { t: 'Demat account', d: ['The account that holds your shares, opened through your broker (Zerodha, Groww, Upstox and so on). Allotted IPO shares arrive there, and you sell them from your broker app.'] },
     anchor: { t: 'Anchor investors', d: ['Big institutions that buy a part of the IPO a day before it opens. Half of their shares are locked for 30 days after allotment and the rest for 90 days; prices often dip when those lock-ins end.'] },
   };
-  const TERM_ORDER = ['howto', 'verdicts', 'chance', 'gain', 'range', 'allot', 'worth', 'gmp', 'sub', 'qib', 'nii', 'retail', 'lot', 'charges', 'tax', 'sme', 'fresh', 'ofs', 'anchor', 'gamble', 'model', 'allotday', 'registrar', 'pan', 'captcha', 'demat'];
+  const TERM_ORDER = ['howto', 'verdicts', 'status', 'chance', 'gain', 'range', 'allot', 'worth', 'gmp', 'sub', 'qib', 'nii', 'retail', 'lot', 'charges', 'tax', 'sme', 'fresh', 'ofs', 'anchor', 'gamble', 'model', 'allotday', 'registrar', 'pan', 'captcha', 'demat'];
   function openExplain(key) {
     const tm = TERMS[key]; if (!tm) return;
     openSheet(t(tm.t), [...tm.d.map(x => el('p', { text: t(x) })), el('button', { type: 'button', class: 'linkish', style: 'justify-self:start', onclick: glossarySheet }, t('All words used in this app'))]);
@@ -1912,7 +1987,7 @@
     if (s && fin(s.p_up)) L2.push('Chance of a listing gain: ' + pct0(s.p_up) + (s.gain ? ' · likely ' + pct(s.gain.p50, 0) + ' (range ' + pct(s.gain.p10, 0) + ' to ' + pct(s.gain.p90, 0) + ')' : ''));
     if (s && s.allotment && fin(s.allotment.p_min_lot)) L2.push('Chance of getting shares: ' + (s.allotment.p_min_lot >= 0.999 ? 'everyone' : '1 in ' + (1 / s.allotment.p_min_lot).toFixed(1)));
     if (s && fin(s.ev.ev)) L2.push('Worth per application after charges & tax: ' + inr(s.ev.ev, { plus: true }));
-    if (s && r.st !== 'listed') { L2.push('IPO Radar says: ' + VERDICT[tierOf(r)].label); for (const w of s.verdict.warnings.slice(0, 3)) L2.push('⚠ ' + w); }
+    if (s && r.st !== 'listed') { L2.push((r.st === 'closed' ? 'Bidding has closed. IPO Radar’s call was: ' : 'IPO Radar says: ') + VERDICT[tierOf(r)].label); for (const w of s.verdict.warnings.slice(0, 3)) L2.push('⚠ ' + w); }
     L2.push('— IPO Radar · data as of ' + (D.live.generated_at || '').slice(0, 16).replace('T', ' ') + ' UTC. Not investment advice.');
     return L2.join('\n');
   }
@@ -1971,14 +2046,14 @@
     await fontsReady(); cardHead(c, await logoImg(), t('Indian IPOs, in plain words'));
     const p = CARD.pad; let y = 248;
     c.fillStyle = CP.ink; c.font = cFont(56, 700); y = wrapT(c, i.name, p, y, CARD.w - 2 * p, 64, 2) + 6;
-    let cx = p; cx += pillC(c, cx, y, boardName(i.board), CP.ink2, CP.hair, 26) + 12; pillC(c, cx, y, statusName(st), st === 'open' ? 'good' : 'ink2', st === 'open' ? 'goodSoft' : 'hair', 26);
+    let cx = p; cx += pillC(c, cx, y, boardName(i.board), CP.ink2, CP.hair, 26) + 12; pillC(c, cx, y, statusName(r), st === 'open' ? 'good' : 'ink2', st === 'open' ? 'goodSoft' : 'hair', 26);
     y += 74;
     const due = dueInfo(r); c.fillStyle = due.hot ? CP.crit : CP.ink2; c.font = cFont(28, 600); c.fillText(due.t, p, y + 10); y += 46;
     if (st !== 'listed') {
-      const [fg, bg] = VC[tier] || VC.nodata;
+      const over = st === 'closed', [fg, bg] = over ? ['ink2', 'hair'] : VC[tier] || VC.nodata;
       c.fillStyle = col(bg); rr(c, p, y, CARD.w - 2 * p, 150, 26); c.fill();
-      c.fillStyle = col(fg); c.font = cFont(56, 700); c.fillText(vlabel(tier), p + 36, y + 72);
-      c.font = cFont(25, 500); wrapT(c, vline(tier), p + 36, y + 114, CARD.w - 2 * p - 72, 30, 1);
+      c.fillStyle = col(fg); c.font = cFont(56, 700); c.fillText(over ? t('Bidding closed') : vlabel(tier), p + 36, y + 72);
+      c.font = cFont(25, 500); wrapT(c, over && tier !== 'nodata' ? t('Our call was: {v}', { v: vlabel(tier) }) : vline(tier), p + 36, y + 114, CARD.w - 2 * p - 72, 30, 1);
       y += 178;
       const bw = (CARD.w - 2 * p - 24) / 2, bh = 210, pu = s && fin(s.p_up) ? s.p_up : null, inv = minInvest(r), al = s && s.allotment && fin(s.allotment.p_min_lot) ? s.allotment.p_min_lot : null;
       statC(c, p, y, bw, bh, t('Chance of a listing gain'), pu === null ? '–' : pct0(pu), pu === null ? t('not enough data yet') : t('{o} similar IPOs listed above their price.', { o: cap(oddsWords(pu)) }), pu === null ? CP.muted : pu >= 0.7 ? CP.good : pu >= 0.5 ? CP.warn : CP.crit);
@@ -2039,7 +2114,8 @@
     // any element with data-term opens its plain-language explanation
     document.addEventListener('click', (ev) => { const tm = ev.target.closest && ev.target.closest('[data-term]'); if (!tm) return; ev.preventDefault(); ev.stopPropagation(); openExplain(tm.dataset.term); }, true);
     // relative times and "today" stay true while the app stays open
-    setInterval(() => { const d = istDate(); if (d !== TODAY) rerender(); else renderTop(); }, 60000);
+    let shown = phaseKey();
+    setInterval(() => { const d = istDate(); if (d !== TODAY || phaseKey() !== shown) { rerender(); shown = phaseKey(); } else renderTop(); }, 60000);
   }
   function boot(payload) {
     applyPrefs(); bindOnce();
@@ -2066,6 +2142,33 @@
 
   // Hindi translations, keyed by the English text passed to t().
   const HI = {
+    "The sites we read no longer show this premium: in late 2026 SEBI, the market regulator, asked the industry to stop publishing it. Our chance now rests on the demand figures and the issue itself.": "जिन साइटों को हम पढ़ते हैं वे अब यह प्रीमियम नहीं दिखातीं: 2026 के अंत में बाज़ार नियामक SEBI ने इसे छापना बंद करने को कहा। अब हमारा अनुमान डिमांड के आंकड़ों और इश्यू की जानकारी पर टिका है।",
+    "We will have a first read once people start bidding and demand figures appear.": "बोली शुरू होने और डिमांड के आंकड़े आने पर हम पहली राय देंगे।",
+    "Current": "मौजूदा",
+    "Result awaited": "रिज़ल्ट का इंतज़ार",
+    "Result should be out": "रिज़ल्ट आ जाना चाहिए",
+    "Result out": "रिज़ल्ट आया",
+    "Our call was: {v}": "हमारी राय थी: {v}",
+    "Everyone who applied should get shares.": "आवेदन करने वाले सभी को शेयर मिलने चाहिए।",
+    "Closes": "बंद",
+    "Result": "रिज़ल्ट",
+    "Progress: {s}": "स्थिति: {s}",
+    "Everything that has not listed yet: open, upcoming, and waiting for a result or listing.": "जो अभी लिस्ट नहीं हुए: खुले, आने वाले, और रिज़ल्ट या लिस्टिंग का इंतज़ार करते IPO।",
+    "You can apply today.": "आप आज आवेदन कर सकते हैं।",
+    "Bidding has not started yet.": "बोली अभी शुरू नहीं हुई है।",
+    "Bidding is over, but the shares are not trading yet.": "बोली खत्म हो गई है, पर शेयरों की ट्रेडिंग अभी शुरू नहीं हुई।",
+    "Bidding is over. The share lottery result is not out yet.": "बोली खत्म हो गई है। शेयर लॉटरी का रिज़ल्ट अभी नहीं आया है।",
+    "The lottery result should be out. Check if you got shares; trading has not started yet.": "लॉटरी का रिज़ल्ट आ जाना चाहिए। देखें कि आपको शेयर मिले या नहीं; ट्रेडिंग अभी शुरू नहीं हुई है।",
+    "The shares are trading on the stock exchange.": "शेयरों की स्टॉक एक्सचेंज पर ट्रेडिंग हो रही है।",
+    "IPOs you starred.": "आपके चुने हुए IPO।",
+    "Every IPO we have, listed ones from the last 30 days included.": "हमारे पास मौजूद हर IPO, पिछले 30 दिनों में लिस्ट हुए भी।",
+    "What each status means": "हर स्थिति का मतलब",
+    "Upcoming: bidding has not started yet.": "आने वाले: बोली अभी शुरू नहीं हुई है।",
+    "Open now: you can apply today, until 5 pm on the last day.": "अभी खुला: आप आज आवेदन कर सकते हैं, आखिरी दिन शाम 5 बजे तक।",
+    "Result awaited: bidding is over and the share lottery is being done. It usually takes one working day.": "रिज़ल्ट का इंतज़ार: बोली खत्म हो गई है और शेयर लॉटरी हो रही है। इसमें आम तौर पर एक कामकाजी दिन लगता है।",
+    "Result should be out: registrars usually publish by the evening of result day, so we show this from 7 pm. Some are late; if yours is not there yet, try again in an hour or two.": "रिज़ल्ट आ जाना चाहिए: रजिस्ट्रार आम तौर पर रिज़ल्ट वाले दिन शाम तक रिज़ल्ट डालते हैं, इसलिए हम इसे शाम 7 बजे से दिखाते हैं। कुछ देर से डालते हैं; अगर आपका अभी नहीं है, तो एक-दो घंटे बाद फिर देखें।",
+    "Listed: the shares are trading on the stock exchange.": "लिस्टेड: शेयरों की स्टॉक एक्सचेंज पर ट्रेडिंग हो रही है।",
+    "Current is everything that has not listed yet.": "मौजूदा यानी वे सभी IPO जो अभी लिस्ट नहीं हुए।",
     "cr": "करोड़",
     "lakh": "लाख",
     "unknown": "पता नहीं",
@@ -2116,7 +2219,6 @@
     "Before listing we gave it a {p} chance of a gain and called it “{v}”.": "लिस्टिंग से पहले हमने इसे फ़ायदे का {p} मौका दिया था और इसे “{v}” कहा था।",
     "Today it trades at": "आज इसका भाव",
     "against the issue price.": "है, इश्यू प्राइस के मुकाबले।",
-    "We will have a first read once a grey-market price or demand figures appear.": "ग्रे-मार्केट प्राइस या डिमांड के आंकड़े आते ही हम पहला अंदाज़ा देंगे।",
     "Of 10 IPOs that looked like this one,": "इसके जैसे 10 IPO में से",
     "about {n}": "लगभग {n}",
     "ended their first day above the issue price.": "पहले दिन इश्यू प्राइस से ऊपर बंद हुए।",
@@ -2300,7 +2402,6 @@
     "What unofficial dealers pay over the issue price before listing.": "लिस्टिंग से पहले अनौपचारिक डीलर इश्यू प्राइस से ऊपर कितना देते हैं।",
     "Read the caveats": "सावधानियां पढ़ें",
     "Nobody is quoting a premium for this IPO.": "इस IPO के लिए कोई प्रीमियम नहीं बता रहा।",
-    "No premium quote yet.": "अभी कोई प्रीमियम भाव नहीं।",
     "Premium now": "अभी प्रीमियम",
     "₹{r} a share": "₹{r} प्रति शेयर",
     "Implied listing price": "अनुमानित लिस्टिंग प्राइस",

@@ -114,3 +114,20 @@ def test_id_does_not_change_when_listing_falls_in_the_next_year(tmp_path):
     src = {k: v for k, v in row.items() if k not in ("id", "status")}
     rows, _ = go(tmp_path, [row], {"chittorgarh": [src]})
     assert [r["id"] for r in rows] == ["oswal-cables-2026"]
+
+
+def test_investorgain_report_without_a_premium_column_still_gives_price_lot_and_dates():
+    from fetch.sources import investorgain as ig
+    from fetch.sources.htmltable import table_from_records
+    rec = {"~ipo_category1": "SME", "Name": '<a href="/ipo/nexa-defence-ipo/2439/" title="Nexa Defence">Nexa Defence</a> <span class="badge">NSE SME</span>',
+           "Rating": "", "Sub": "-", "Price (₹)": "125", "IPO Size": "&#8377;42.05 Cr", "Lot": "1000", "Open": "7-Jan", "Close": "11-Jan",
+           "BoA Dt": "12-Jan", "Listing": "14-Jan", "Updated-On": "1-Jan 15:57", "~id": 2439}
+    r = ig.parse_live_gmp_tables([table_from_records([rec])], "u", TODAY)[0]
+    assert r["name"] == "Nexa Defence" and r["board"] == "sme" and r["lot_size"] == 1000 and r["price_band_high"] == 125
+    assert (r["open_date"], r["close_date"], r["listing_date"]) == ("2027-01-07", "2027-01-11", "2027-01-14")
+    assert "gmp" not in r and "subscription" not in r
+
+
+def test_a_retired_source_leaves_the_status_list():
+    prev = {"nse": {"ok": True, "last_ok_at": "x", "rows": 1}, "ipowatch": {"ok": False, "last_ok_at": "2026-12-23", "rows": 0}}
+    assert set(run.update_source_status(prev, {"nse": {"ok": True, "rows": 3}}, "now")) == {"nse"}

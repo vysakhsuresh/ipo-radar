@@ -81,7 +81,9 @@ def parse_live_gmp_tables(tables: list[Table], url: str, today: date | None = No
     for t in tables:
         nc = _name_col(t)
         gc = t.col("gmp", exclude=("updated", "date", "%", "pct", "trend", "time"))
-        if nc is None or gc is None or not t.rows:
+        # since mid-December 2026 (SEBI's advisory against publishing grey-market premiums) the
+        # report has no GMP column; its prices, lots, dates and demand are still worth having
+        if nc is None or not t.rows or (gc is None and (t.col("open") is None or t.col("lot") is None)):
             continue
         pc = t.col("ipo price", "issue price", "price", exclude=("listing", "est", "gmp"))
         ec = t.col("est", "expected", exclude=("date",))
@@ -107,7 +109,7 @@ def parse_live_gmp_tables(tables: list[Table], url: str, today: date | None = No
                 r["price_band_low"], r["price_band_high"] = lo, hi
                 if lo == hi:
                     r["issue_price"] = hi
-            rs = first_number(t.text(row, gc))
+            rs = first_number(t.text(row, gc)) if gc is not None else None
             pct = pct_in_parens(t.text(row, ec)) if ec is not None else None
             if pct is None and rs is not None and hi:
                 pct = round(100.0 * rs / hi, 2)
@@ -122,9 +124,10 @@ def parse_live_gmp_tables(tables: list[Table], url: str, today: date | None = No
                 if d:
                     r[key] = d
             as_of = parse_date(t.text(row, uc), ref=today) or (today.isoformat() if today else None)
-            r["gmp"] = {"rs": rs, "pct": pct, "as_of": as_of if rs is not None else None}
-            if rs is None:
-                r["flags"] = ["gmp_not_quoted"]
+            if gc is not None:
+                r["gmp"] = {"rs": rs, "pct": pct, "as_of": as_of if rs is not None else None}
+                if rs is None:
+                    r["flags"] = ["gmp_not_quoted"]
             total = first_number(t.text(row, subc)) if subc is not None else None
             if total is not None:
                 r["subscription"] = {"total": total, "as_of": today.isoformat() if today else None}
@@ -245,7 +248,7 @@ def fetch(http: Http, today: date, with_history: bool = True, max_history_pages:
     rows = parse_live_gmp(html, URL_LIVE_GMP, today) if html else []
     if not rows:
         rows = live_gmp_from_api(http, today)
-    if with_history:
+    if with_history and any((r.get("gmp") or {}).get("rs") is not None for r in rows):
         n = 0
         for r in rows:
             if n >= max_history_pages or not r.get("gmp_url") or derive_status(r, today) == "listed":

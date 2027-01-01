@@ -1,6 +1,6 @@
 # Google Play listing — draft
 
-Package: `com.layerbit.iporadar` · versionName 1.0.1 (versionCode 4) · min Android 8.0 (API 26), target API 36.
+Package: `com.layerbit.iporadar` · versionName 1.0.2 (versionCode 5) · min Android 8.0 (API 26), target API 36.
 
 ## App name
 
@@ -9,9 +9,9 @@ IPO Radar
 ## Short description (≤ 80 characters)
 
 ```
-Indian IPO dates, GMP, subscription and listing-gain odds. Not advice.
+Indian IPO dates, demand, listing odds and allotment check. Not advice.
 ```
-(70 characters)
+(71 characters)
 
 ## Full description (≤ 4000 characters)
 
@@ -20,7 +20,7 @@ IPO Radar lists every Indian IPO in the pipeline, mainboard and SME, and puts th
 
 For each issue it shows:
 • Bidding, allotment and listing dates
-• The grey market premium (GMP) and how it has moved
+• Where it stands: open, result awaited, result out or listed
 • Subscription by category (retail, HNI, QIB) as it comes in
 • An estimated chance that the share closes above its issue price on listing day
 • A likely gain range (a low, middle and high case, not a single number)
@@ -29,7 +29,10 @@ For each issue it shows:
 • A plain verdict: Apply, Lean apply, Coin flip, Avoid or Too early, with the warnings behind it
 
 How the estimates work
-The model combines the grey market premium with subscription figures, issue size, board and market conditions. Until enough past listings are available to calibrate it, the app says so plainly. When it is calibrated, it reports how well its past predictions held up. Grey market quotes are unofficial and thin for small issues; the app treats them as one input, not the answer.
+The model combines subscription figures, issue size, board and market conditions, and has learned from past listings. Until enough past listings are available to calibrate it, the app says so plainly. When it is calibrated, it reports how well its past predictions held up.
+
+Did you get shares?
+Tick the IPOs you applied for. On result day the app opens the right registrar's own page, picks the IPO in its list and, if you choose, types your PAN. You do the picture code and tap Submit. Your PAN is optional, encrypted on your phone and never sent to us.
 
 Planner
 A planner answers a common question: how much capital, and how many applications, would listing gains need to reach a monthly target? It shows the arithmetic, including the months that bring no allotment at all.
@@ -48,6 +51,18 @@ No account, no ads, no analytics, no tracking. The app only downloads public dat
 
 Important
 IPO Radar provides information and statistical estimates only. It is not investment advice and not a recommendation to apply for, buy or sell any security. It does not offer trading, broking, loans or any financial service, and it is not affiliated with SEBI, NSE, BSE or any broker. Estimates can be wrong; a listing-day market shock is in nobody's numbers. Check the offer document and consult a SEBI-registered adviser before investing.
+```
+
+## What's new in 1.0.2 (≤ 500 characters)
+
+```
+• Check if you got shares, inside the app: the right registrar page opens with your IPO already picked
+• Mark the IPOs you applied for and get a reminder on result day
+• Clearer statuses: Result awaited, Result out, Listed
+• A progress line on every IPO
+• Listed IPOs no longer show up as upcoming
+• No more "Apply" label once bidding has closed
+• Everything stays free
 ```
 
 ## Category and tags
@@ -72,6 +87,8 @@ IPO Radar provides information and statistical estimates only. It is not investm
 | Account creation | None |
 
 Notes for the reviewer: the app downloads public JSON files from `raw.githubusercontent.com` with plain GET requests that carry no identifiers. Watchlist, alert settings and planner inputs stay in app-private storage on the device. Notifications are generated locally by WorkManager jobs; there is no push service, analytics SDK or ads SDK.
+
+The allotment check opens the registrar's (or exchange's) own public page in a WebView when the person taps "Check result". If they chose to save their PAN, it is kept on the device (AES-256-GCM, Android Keystore) and typed into that page for them; they submit it themselves. It is never sent to the developer, and the page has no bridge into the app.
 
 ## Content rating (IARC questionnaire)
 
