@@ -128,7 +128,7 @@ Contains ads: **No**.
 2. `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`.
 3. Enrol in Play App Signing; upload the AAB.
 4. Upload `app/build/outputs/mapping/release/mapping.txt` if Play does not pick it up from the bundle.
-5. Screenshots and banner: `docs/store/2027-01/` (`1.png` to `7.png`, `feature.png`). Not uploaded yet. The older banner `docs/store/feature_1024x500.png` still says "GMP"; replace it.
+5. Screenshots and banner: `docs/store/2027-01/` (`1.png` to `7.png`, `feature.png`). Sent for review on 1 January 2027, with all images and the icon labelled as AI-made. The older images in `docs/store/` are no longer used (the old banner says "GMP").
 
 ## How the January 2027 images were made
 
