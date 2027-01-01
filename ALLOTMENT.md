@@ -161,7 +161,7 @@ results:
 | Purva | selected | typed |
 | Skyline | selected in one run; in the last run the list was still empty when the probe read it (the page fills it late, and the app keeps retrying) | typed |
 | Maashitla | no match for the fake IPO name, as expected | typed |
-| KFintech | custom drop-down, not a plain list; the header asks you to pick | typed |
+| KFintech | selected from its drawn list (since 1.0.2; also confirmed in the app on the emulator) | typed |
 
 ## What could not be verified, and why
 
@@ -185,10 +185,9 @@ results:
 
 ## Next steps
 
-1. Bump to versionCode 5 and ship: the allotment work is not yet in a release.
-2. KFintech: select the IPO in its custom drop-down. This is the biggest registrar,
-   and today you still pick the IPO by hand there.
-3. Try the BSE check on a real phone.
-4. Run a data refresh so every closed IPO gets its registrar before result day.
-5. Pre-existing, outside this work: the IPOs list still shows an "Apply" verdict pill
-   on IPOs whose bidding has closed.
+1. Release 1.0.2 (versionCode 5), which carries the allotment work.
+2. Try the BSE check on a real phone.
+
+Emulator note: opening a registrar page used to crash the emulator itself (exit 139). Starting it
+with `-gpu swiftshader_indirect -feature -Vulkan` and putting `_ --disable-gpu-rasterization
+--disable-accelerated-2d-canvas` in `/data/local/tmp/webview-command-line` avoids it.

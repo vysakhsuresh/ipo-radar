@@ -363,7 +363,7 @@
       else add(t('It has listed. The first-day result has not been recorded yet.'));
       const tr = trackRow(i.id);
       if (tr && fin(tr.p_up)) add(t('Before listing we gave it a {p} chance of a gain and called it “{v}”.', { p: pct0(tr.p_up), v: vlabel(tr.verdict_tier) }));
-      const pl = i.post_listing; if (pl && fin(pl.last_price) && i.issue_price) { const now = 100 * (pl.last_price / i.issue_price - 1); add(t('Today it trades at'), el('b', { class: now > 0 ? 'good' : 'bad', text: ' ₹' + pl.last_price + ' (' + pct(now, 1) + ')' }), t('against the issue price.')); }
+      const pl = i.post_listing; if (pl && fin(pl.last_price) && i.issue_price) { const now = 100 * (pl.last_price / i.issue_price - 1); add(t('Today it trades at'), el('b', { class: now > 0 ? 'good' : 'bad', text: ' ₹' + pl.last_price + ' (' + pct(now, 1) + ') ' }), t('against the issue price.')); }
       return p;
     }
     if (!s || !fin(s.p_up)) { add(vline('nodata')); if (st === 'upcoming') add(t('We will have a first read once people start bidding and demand figures appear.')); return p; }
