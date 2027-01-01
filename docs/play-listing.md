@@ -62,7 +62,7 @@ IPO Radar provides information and statistical estimates only. It is not investm
 • A progress line on every IPO
 • Listed IPOs no longer show up as upcoming
 • No more "Apply" label once bidding has closed
-• A short notice explains why grey-market premium is gone
+• A notice explains why grey-market premium is gone, with a link if you still want it
 • Everything stays free
 ```
 

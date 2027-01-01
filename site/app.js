@@ -555,7 +555,7 @@
     n.hidden = false;
     if (n.dataset.lang === L()) return;   // already running: do not restart it on every redraw
     n.dataset.lang = L();
-    const msg = t('GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself.');
+    const msg = t('GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself. Tap to read more, or to see GMP on another website.');
     const run = el('span', { class: 'news-run' }, el('span', { text: msg }), el('span', { class: 'dup', 'aria-hidden': 'true', text: msg }));
     run.style.animationDuration = Math.round(msg.length / 7) + 's';
     n.replaceChildren(
@@ -568,7 +568,7 @@
       el('p', { text: t('In November and December 2026 SEBI, the market regulator, told exchanges, brokers and other registered firms not to publish GMP. It said GMP is unverified and creates misleading expectations about listing gains.') }),
       el('p', { text: t('The sites we read then stopped showing it, so we have no live GMP to show. Older IPOs keep the GMP that was saved before.') }),
       el('p', { text: t('Our chances now rest on how many people bid, the issue itself and the market mood. They can still be wrong.') }),
-      el('div', { class: 'btn-row' }, extLink(SEBI_GMP_URL, t('Read SEBI’s notice'), 'btn'))]);
+      el('div', { class: 'btn-row' }, extLink(SEBI_GMP_URL, t('Read SEBI’s notice'), 'btn'), el('button', { type: 'button', class: 'btn', onclick: gmpSheet }, icon('ext'), t('See GMP on gmpwala.in')))]);
   }
   function doRefresh() {
     if (has('refresh')) { manual = true; STATUS = Object.assign({}, STATUS || {}, { refreshing: true, error: null }); renderTop(); call('refresh'); return; }
@@ -901,7 +901,23 @@
     sec.append(el('p', { class: 'tiny muted', text: (r.st === 'open' ? t('Bidding is still on; big institutions usually bid on the last day.') : t('Final figures after bidding closed.')) + ' ' + t('“10x” means people asked for ten times the shares on offer.') }));
     return sec;
   }
+  // GMP by choice only: a link to someone else's page, behind a warning. The figure never enters our chance or label.
+  const GMP_SITE = 'https://gmpwala.in/';
+  const gmpButton = () => el('div', { class: 'btn-row' }, el('button', { type: 'button', class: 'btn sm', onclick: gmpSheet }, icon('ext'), t('See GMP on gmpwala.in')));
+  function gmpSheet() {
+    const go = extLink(GMP_SITE, t('Open gmpwala.in'), 'btn primary');
+    go.addEventListener('click', () => closeSheet());
+    openSheet(t('Before you look at GMP'), [
+      note('warn', t('GMP is unofficial and nobody checks it. SEBI, the market regulator, says it can mislead investors.')),
+      el('p', { text: t('gmpwala.in is a separate website. It is not ours, and we do not check its numbers.') }),
+      el('p', { text: t('What you see there does not change our chance or our label.') }),
+      el('div', { class: 'btn-row' }, go, el('button', { type: 'button', class: 'btn', onclick: closeSheet }, t('Not now')))]);
+  }
   function gmpSection(r, g) {
+    const sec = gmpFacts(r, g); if (r.st !== 'listed') sec.append(gmpButton());
+    return sec;
+  }
+  function gmpFacts(r, g) {
     const i = r.eff, gm = i.gmp || {}, sec = section(t('Grey-market premium (unofficial)'));
     sec.append(el('p', { class: 'small ink2' }, t('What unofficial dealers pay over the issue price before listing.'), ' ', termBtn('gmp', t('Read the caveats'))));
     if (g === null) { sec.append(el('p', { class: 'muted', text: r.score && r.score.flags.includes('gmp_unquoted') ? t('Nobody is quoting a premium for this IPO.') : t('The sites we read no longer show this premium: in late 2026 SEBI, the market regulator, asked the industry to stop publishing it. Our chance now rests on the demand figures and the issue itself.') })); return sec; }
@@ -2171,7 +2187,13 @@
 
   // Hindi translations, keyed by the English text passed to t().
   const HI = {
-    "GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself.": "GMP (ग्रे-मार्केट प्रीमियम) अब यहाँ उपलब्ध नहीं है। बाज़ार नियामक SEBI का कहना है कि GMP की पुष्टि नहीं होती और यह निवेशकों को गुमराह कर सकता है, और जिन साइटों को हम पढ़ते हैं उन्होंने इसे दिखाना बंद कर दिया है। अब हमारे मौके असली डिमांड और इश्यू की जानकारी पर टिके हैं।",
+    "See GMP on gmpwala.in": "gmpwala.in पर GMP देखें",
+    "Open gmpwala.in": "gmpwala.in खोलें",
+    "Before you look at GMP": "GMP देखने से पहले",
+    "GMP is unofficial and nobody checks it. SEBI, the market regulator, says it can mislead investors.": "GMP अनौपचारिक है और इसकी जाँच कोई नहीं करता। बाज़ार नियामक SEBI का कहना है कि यह निवेशकों को गुमराह कर सकता है।",
+    "gmpwala.in is a separate website. It is not ours, and we do not check its numbers.": "gmpwala.in एक अलग वेबसाइट है। यह हमारी नहीं है, और हम इसके आंकड़ों की जाँच नहीं करते।",
+    "What you see there does not change our chance or our label.": "वहाँ जो दिखे, उससे हमारा मौका या लेबल नहीं बदलता।",
+    "GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself. Tap to read more, or to see GMP on another website.": "GMP (ग्रे-मार्केट प्रीमियम) अब यहाँ उपलब्ध नहीं है। बाज़ार नियामक SEBI का कहना है कि GMP की पुष्टि नहीं होती और यह निवेशकों को गुमराह कर सकता है, और जिन साइटों को हम पढ़ते हैं उन्होंने इसे दिखाना बंद कर दिया है। अब हमारे मौके असली डिमांड और इश्यू की जानकारी पर टिके हैं। ज़्यादा जानने या किसी दूसरी वेबसाइट पर GMP देखने के लिए टैप करें।",
     "Notice": "सूचना",
     "Hide this notice": "यह सूचना छिपाएँ",
     "Why is GMP gone?": "GMP क्यों हट गया?",
