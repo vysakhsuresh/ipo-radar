@@ -1,10 +1,10 @@
-# Google Play listing — draft
+# Google Play listing (as sent for review on 1 January 2027)
 
 Package: `com.layerbit.iporadar` · versionName 1.0.2 (versionCode 5) · min Android 8.0 (API 26), target API 36.
 
 ## App name
 
-IPO Radar
+IPO Radar: Indian IPO Tracker
 
 ## Short description (≤ 80 characters)
 
@@ -16,41 +16,39 @@ Indian IPO dates, demand, listing odds and allotment check. Not advice.
 ## Full description (≤ 4000 characters)
 
 ```
-IPO Radar lists every Indian IPO in the pipeline, mainboard and SME, and puts the numbers you would otherwise gather from several websites on one screen.
+IPO Radar shows every Indian IPO, mainboard and SME, in plain words, so anyone can understand it in a minute.
 
-For each issue it shows:
-• Bidding, allotment and listing dates
+For each IPO you see:
+• Bidding, allotment, refund and listing dates
 • Where it stands: open, result awaited, result out or listed
-• Subscription by category (retail, HNI, QIB) as it comes in
-• An estimated chance that the share closes above its issue price on listing day
-• A likely gain range (a low, middle and high case, not a single number)
-• Your odds of being allotted shares under the retail lottery
-• What one application is worth after brokerage, taxes, exchange and DP charges
-• A plain verdict: Apply, Lean apply, Coin flip, Avoid or Too early, with the warnings behind it
-
-How the estimates work
-The model combines subscription figures, issue size, board and market conditions, and has learned from past listings. Until enough past listings are available to calibrate it, the app says so plainly. When it is calibrated, it reports how well its past predictions held up.
+• How many times over people have bid (retail, HNI, QIB)
+• The chance that the share ends listing day above its issue price
+• A likely gain range: a bad case, a likely case and a good case
+• Your real odds of getting shares in the retail lottery
+• What you would actually make after brokerage, charges and tax
+• A simple label: Apply, Leaning yes, 50-50, Avoid or Too early, with the reasons behind it
 
 Did you get shares?
 Tick the IPOs you applied for. On result day the app opens the right registrar's own page, picks the IPO in its list and, if you choose, types your PAN. You do the picture code and tap Submit. Your PAN is optional, encrypted on your phone and never sent to us.
 
+Honest by design
+The model has been checked against about 1,000 past Indian listings. The Track record screen shows how often its labels were right, and every new call is saved before listing and never edited.
+
 Planner
-A planner answers a common question: how much capital, and how many applications, would listing gains need to reach a monthly target? It shows the arithmetic, including the months that bring no allotment at all.
+How much money and how many family demat accounts would IPOs need to reach a monthly goal? The planner does the maths, including the months with no allotment.
 
-Watchlist and alerts (optional)
-Watch the IPOs you care about and, if you want, get a notification when bidding opens, on the last bidding day, on allotment day, the day before listing, or when the verdict changes. Alerts are off until you turn them on and are worked out on your phone.
+More
+• Watchlist and optional reminders (bidding opens, last day, allotment, listing)
+• Home-screen widget
+• My IPOs: record what you applied for and see your real results
+• English and Hindi, adjustable text size, light and dark mode
+• Works offline with the last saved data
 
-Home-screen widget
-See how many IPOs are open, the next three with their verdicts and closing dates, and how fresh the data is.
-
-Works offline
-A snapshot of the data ships inside the app. When you are online it downloads the latest public data files, refreshed several times each trading day.
-
-Private by design
-No account, no ads, no analytics, no tracking. The app only downloads public data files; your watchlist and settings never leave your phone.
+Private
+No account, no ads, no tracking. The app only downloads public data files; your watchlist and settings stay on your phone.
 
 Important
-IPO Radar provides information and statistical estimates only. It is not investment advice and not a recommendation to apply for, buy or sell any security. It does not offer trading, broking, loans or any financial service, and it is not affiliated with SEBI, NSE, BSE or any broker. Estimates can be wrong; a listing-day market shock is in nobody's numbers. Check the offer document and consult a SEBI-registered adviser before investing.
+IPO Radar gives information and statistical estimates only. It is not investment advice or a recommendation to buy or sell any security. It offers no trading, broking or financial service and is not affiliated with SEBI, NSE, BSE or any broker. Estimates can be wrong. Read the offer document and consult a SEBI-registered adviser before investing.
 ```
 
 ## What's new in 1.0.2 (≤ 500 characters)
