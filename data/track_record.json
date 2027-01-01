@@ -1,10 +1,10 @@
 {
-"generated_at": "2026-12-31T18:58:35Z",
+"generated_at": "2027-01-01T11:14:03Z",
 "started": "2026-11-15",
-"n": 1050,
+"n": 1049,
 "n_locked": 51,
-"n_backfill": 999,
-"n_pending": 7,
+"n_backfill": 998,
+"n_pending": 5,
 "hit_rate": 0.871,
 "by_verdict": {
 "apply": {
@@ -20,10 +20,10 @@
 "median_gain": 28.67
 },
 "coinflip": {
-"n": 215,
-"n_up": 116,
-"mean_gain": 1.37,
-"median_gain": 0.47
+"n": 214,
+"n_up": 115,
+"mean_gain": 1.32,
+"median_gain": 0.46
 },
 "avoid": {
 "n": 215,
@@ -38,10 +38,10 @@
 "median_gain": null
 }
 },
-"brier": 0.1507,
-"brier_gmp_only": 0.2086,
-"base_rate": 0.7057,
-"range_coverage": 0.7752,
+"brier": 0.1508,
+"brier_gmp_only": 0.2087,
+"base_rate": 0.7054,
+"range_coverage": 0.7741,
 "calibration": [
 {
 "bin_lo": 0.0,
@@ -67,23 +67,23 @@
 {
 "bin_lo": 0.3,
 "bin_hi": 0.4,
-"pred_mean": 0.3565,
-"obs_rate": 0.3636,
-"n": 99
+"pred_mean": 0.357,
+"obs_rate": 0.37,
+"n": 100
 },
 {
 "bin_lo": 0.4,
 "bin_hi": 0.5,
-"pred_mean": 0.443,
-"obs_rate": 0.5067,
-"n": 75
+"pred_mean": 0.4439,
+"obs_rate": 0.5,
+"n": 74
 },
 {
 "bin_lo": 0.5,
 "bin_hi": 0.6,
-"pred_mean": 0.5712,
-"obs_rate": 0.5179,
-"n": 112
+"pred_mean": 0.5714,
+"obs_rate": 0.5135,
+"n": 111
 },
 {
 "bin_lo": 0.6,
@@ -116,20 +116,20 @@
 ],
 "by_board": {
 "mainboard": {
-"n": 333,
+"n": 332,
 "n_called": 212,
 "hit_rate": 0.8915,
 "brier": 0.1363,
-"brier_gmp_only": 0.2054,
-"base_rate": 0.7117,
-"range_coverage": 0.7958,
-"mean_gain": 16.88
+"brier_gmp_only": 0.2057,
+"base_rate": 0.7108,
+"range_coverage": 0.7922,
+"mean_gain": 16.9
 },
 "sme": {
 "n": 717,
 "n_called": 408,
 "hit_rate": 0.8603,
-"brier": 0.1574,
+"brier": 0.1575,
 "brier_gmp_only": 0.2101,
 "base_rate": 0.7029,
 "range_coverage": 0.7657,
@@ -140,10 +140,10 @@
 "n": 51,
 "n_called": 13,
 "hit_rate": 0.9231,
-"brier": 0.2188,
-"brier_gmp_only": 0.2334,
+"brier": 0.2213,
+"brier_gmp_only": 0.2337,
 "base_rate": 0.6275,
-"range_coverage": 0.9216,
+"range_coverage": 0.902,
 "mean_gain": 5.4
 },
 "notes": "'close' and 'pre_listing' rows were locked before the listing and never changed. 'backfill' rows were scored afterwards by the current model on the pre-listing inputs in history.json, so they are hindsight, not a forecast record; locked_only holds the genuine numbers. brier_gmp_only scores the naive forecast 'share of past listings in the same GMP bucket that rose'.",
@@ -224,16 +224,16 @@
 "listed_up": true
 },
 {
-"id": "ecofuel-systems-india-2026",
-"name": "Ecofuel Systems India",
+"id": "eco-fuel-systems-india-2026",
+"name": "Eco Fuel Systems (India) Limited",
 "board": "sme",
 "listing_date": "2026-12-29",
 "lock_stage": "close",
-"p_up": 0.4168,
+"p_up": 0.4929,
 "verdict_tier": "coinflip",
-"gain_p50": -6.49,
-"gain_p10": -29.87,
-"gain_p90": 25.6,
+"gain_p50": -2.04,
+"gain_p10": -26.34,
+"gain_p90": 26.32,
 "actual_gain_pct": -20.83,
 "gain_basis": "close",
 "listed_up": false
@@ -434,16 +434,16 @@
 "listed_up": true
 },
 {
-"id": "oravel-stays-2026",
-"name": "Oravel Stays Limited",
+"id": "oyo-2026",
+"name": "OYO",
 "board": "mainboard",
 "listing_date": "2026-12-18",
 "lock_stage": "close",
-"p_up": 0.4515,
+"p_up": 0.3983,
 "verdict_tier": "avoid",
-"gain_p50": -5.49,
-"gain_p10": -22.2,
-"gain_p90": 13.64,
+"gain_p50": -8.59,
+"gain_p10": -25.3,
+"gain_p90": 10.53,
 "actual_gain_pct": 13.23,
 "gain_basis": "close",
 "listed_up": true
@@ -6434,21 +6434,6 @@
 "listed_up": false
 },
 {
-"id": "groww-billionbrains-garage-ventures-2025",
-"name": "Groww (Billionbrains Garage Ventures)",
-"board": "mainboard",
-"listing_date": "2025-11-12",
-"lock_stage": "backfill",
-"p_up": 0.5528,
-"verdict_tier": "coinflip",
-"gain_p50": -7.2,
-"gain_p10": -23.64,
-"gain_p90": 12.12,
-"actual_gain_pct": 12.0,
-"gain_basis": "open",
-"listed_up": true
-},
-{
 "id": "billionbrains-garage-ventures-2025",
 "name": "Billionbrains Garage Ventures Ltd.",
 "board": "mainboard",
@@ -9145,6 +9130,21 @@
 "gain_p10": -22.01,
 "gain_p90": 31.0,
 "actual_gain_pct": -24.0,
+"gain_basis": "close",
+"listed_up": false
+},
+{
+"id": "cedaar-textile-2025",
+"name": "Cedaar Textile Ltd.",
+"board": "sme",
+"listing_date": "2025-07-07",
+"lock_stage": "backfill",
+"p_up": 0.5734,
+"verdict_tier": "coinflip",
+"gain_p50": 0.93,
+"gain_p10": -23.81,
+"gain_p90": 29.2,
+"actual_gain_pct": -19.25,
 "gain_basis": "close",
 "listed_up": false
 }
