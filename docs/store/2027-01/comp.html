@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:G;src:url(../../../site/fonts/SpaceGrotesk.woff2);font-weight:300 700}
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;position:relative;font-family:G,"Nirmala UI","Segoe UI";color:#fff}
+.bg{position:absolute;inset:0}.r{position:absolute;left:540px;top:1000px;width:0;height:0}.r i{position:absolute;border:2px solid #ffffff1c;border-radius:50%;transform:translate(-50%,-50%)}
+.h{position:absolute;top:84px;left:50px;right:50px;text-align:center;font-weight:700;font-size:98px;line-height:1.04;letter-spacing:-2.5px}
+.s{margin-top:22px;font-size:40px;line-height:1.25;letter-spacing:0;font-weight:500;opacity:.92}
+.p{position:absolute;left:95px;width:890px;top:440px;border-radius:76px;border:14px solid #05060f;background:#05060f;box-shadow:0 50px 120px #0009,0 0 0 2px #ffffff30;overflow:hidden}
+.p img{display:block;width:100%}</style>
+<div class=bg></div><div class=r id=r></div><div class=h><span id=t></span><div class=s id=s></div></div><div class=p><img id=i></div>
+<script>const C={
+1:['home','Every Indian IPO,<br>in plain words','Mainboard and SME, with dates and demand','linear-gradient(165deg,#19b5b0,#0e7c86 45%,#0b2540)'],
+2:['detail','See the odds<br>before you apply','Estimates from past listings. Not advice.','linear-gradient(165deg,#35c46a,#128a5a 48%,#08343a)'],
+3:['result','Did you<br>get shares?','Opens the right result page for you','linear-gradient(165deg,#f8b62b,#e8730c 50%,#7a2410)'],
+4:['money','What you could<br>really take home','After charges and tax, good day or bad','linear-gradient(165deg,#4a8bff,#2f5fde 50%,#14205e)'],
+5:['dates','Every key date,<br>start to finish','With optional reminders','linear-gradient(165deg,#9a6bff,#6540d8 50%,#1f1452)'],
+6:['proof','We show our<br>misses too','Calls saved before listing, never edited','linear-gradient(165deg,#f0657a,#b8336a 50%,#3a1246)'],
+7:['hindi','English or हिंदी,<br>light or dark','No account. No tracking.','linear-gradient(165deg,#2f6f8f,#16405f 50%,#07111b)']};
+const c=C[new URLSearchParams(location.search).get('n')];t.innerHTML=c[1];s.textContent=c[2];i.src='screens/'+c[0]+'.png';document.querySelector('.bg').style.background=c[3];
+r.innerHTML=[1100,1500,1900,2300].map(d=>`<i style="width:${d}px;height:${d}px"></i>`).join('')</script>

@@ -128,4 +128,8 @@ Contains ads: **No**.
 2. `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`.
 3. Enrol in Play App Signing; upload the AAB.
 4. Upload `app/build/outputs/mapping/release/mapping.txt` if Play does not pick it up from the bundle.
-5. Screenshots: list view (light), an IPO detail sheet, the planner, dark mode, and the widget on a home screen.
+5. Screenshots and banner: `docs/store/2027-01/` (`1.png` to `7.png`, `feature.png`). Not uploaded yet. The older banner `docs/store/feature_1024x500.png` still says "GMP"; replace it.
+
+## How the January 2027 images were made
+
+Real app pages with real data, captured in a browser at phone size, then placed in `comp.html` / `fg.html` by `make.py <work folder> <this folder>`. The work folder needs `shot/` (built from 1 January 2027 data) and `shot/old/` (built from data commit `9ca7881`, 29 December, when five IPOs were open). Six undated duplicates of IPOs that had already listed were removed from the older data; the pipeline fix is `2dc8a41`. The images were made with Claude, so label them as AI-made if Play Console asks.
