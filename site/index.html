@@ -114,6 +114,19 @@ html[lang="hi"] body { line-height: 1.6; }
 .topbar .back { display: none; }
 .topbar.detail .back { display: inline-flex; }
 .topbar.detail .brand span { display: none; }
+.news { display: flex; align-items: center; background: var(--warn-soft); border-bottom: 1px solid var(--hair); color: var(--ink); }
+.news[hidden] { display: none; }
+.news-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 0 0 max(16px, env(safe-area-inset-left, 0px)); background: none; border: 0; text-align: left; font-size: .875rem; }
+.news-tag { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--warn-fill); color: #241500; font-size: .75rem; }
+.news-win { flex: 1; min-width: 0; overflow: hidden; }
+.news-run { display: inline-flex; white-space: nowrap; animation: news 40s linear infinite; }
+.news-run > span { padding-right: 56px; }
+.news-go:hover .news-run, .news-go:active .news-run, .news-go:focus-visible .news-run { animation-play-state: paused; }
+.news-x { flex: none; width: 44px; height: 44px; background: none; border: 0; font-size: 1.25rem; line-height: 1; color: var(--ink-2); }
+@keyframes news { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .news-run { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; animation: none; margin: 6px 0; } .news-run > span { padding: 0; } .news-run .dup { display: none; }
+}
 .fresh { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 600; background: var(--surface-2); color: var(--ink-2); border: 0; white-space: nowrap; max-width: 56vw; overflow: hidden; text-overflow: ellipsis; }
 .fresh i { width: 8px; height: 8px; border-radius: 50%; background: var(--good-fill); flex: none; }
 .fresh.stale i { background: var(--warn-fill); } .fresh.err i, .fresh.off i { background: var(--crit-fill); }
@@ -563,6 +576,7 @@ ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: var(--
       <button type="button" class="icon-btn" id="refresh" aria-label="Refresh data"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
     </div>
   </header>
+  <div class="news" id="news" role="region" aria-label="Notice" hidden></div>
   <main id="main">
     <section class="screen" id="screen-home"></section>
     <section class="screen" id="screen-ipos" hidden></section>

@@ -475,7 +475,7 @@
   function show(opts) {
     for (const s of SCREENS) { const n = document.getElementById('screen-' + s); if (n) n.hidden = s !== UI.tab; }
     $('#topbar').classList.toggle('detail', SUB(UI.tab));
-    renderTabbar();
+    renderTabbar(); renderNews();
     renderScreen(UI.tab);
     if (opts && opts.top) window.scrollTo(0, 0);
     else if (opts && opts.restore) window.scrollTo(0, UI.scroll[UI.tab] || 0);
@@ -489,7 +489,7 @@
       if (n) n.replaceChildren(note('crit', t('Something went wrong drawing this screen. Pull down to refresh; if it keeps happening, tell us from More → Get help.')));
     }
   }
-  function rerender() { const y = window.scrollY; computeAll(); renderTop(); renderTabbar(); renderScreen(UI.tab); window.scrollTo(0, y); }
+  function rerender() { const y = window.scrollY; computeAll(); renderTop(); renderNews(); renderTabbar(); renderScreen(UI.tab); window.scrollTo(0, y); }
 
   // --------------------------------------------------------------- sheet ---
   let sheetClose = null;
@@ -540,6 +540,35 @@
     pill.className = cls; pill.lastChild.textContent = txt;
     pill.setAttribute('aria-label', t('Data status: {s}. Tap for details.', { s: txt }));
     btn.classList.toggle('spinning', busy); btn.disabled = busy;
+  }
+  // ---------------------------------------------------------- news strip ---
+  // One running line under the top bar, like the ticker on a news channel. It explains why
+  // the grey-market premium is gone, and goes away by itself if live quotes ever return.
+  const NEWS_ID = 'gmp-sebi-2026-12';
+  const SEBI_GMP_URL = 'https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1797420314167.pdf';
+  function gmpIsLive() {
+    return SCORED.some(r => { const g = r.ipo.gmp; if (r.st === 'listed' || !g || !fin(g.rs) || !isIso(g.as_of)) return false; const d = daysTo(g.as_of); return d !== null && d >= -3; });
+  }
+  function renderNews() {
+    const n = $('#news');
+    if (SUB(UI.tab) || !SCORED.length || load('news_hidden', '') === NEWS_ID || gmpIsLive()) { n.hidden = true; return; }
+    n.hidden = false;
+    if (n.dataset.lang === L()) return;   // already running: do not restart it on every redraw
+    n.dataset.lang = L();
+    const msg = t('GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself.');
+    const run = el('span', { class: 'news-run' }, el('span', { text: msg }), el('span', { class: 'dup', 'aria-hidden': 'true', text: msg }));
+    run.style.animationDuration = Math.round(msg.length / 7) + 's';
+    n.replaceChildren(
+      el('button', { type: 'button', class: 'news-go', onclick: newsSheet }, el('b', { class: 'news-tag', text: t('Notice') }), el('span', { class: 'news-win' }, run)),
+      el('button', { type: 'button', class: 'news-x', 'aria-label': t('Hide this notice'), onclick: () => { store('news_hidden', NEWS_ID); n.hidden = true; } }, '×'));
+  }
+  function newsSheet() {
+    openSheet(t('Why is GMP gone?'), [
+      el('p', { text: t('GMP is what unofficial dealers say they would pay over the issue price before an IPO lists. Nobody checks those numbers.') }),
+      el('p', { text: t('In November and December 2026 SEBI, the market regulator, told exchanges, brokers and other registered firms not to publish GMP. It said GMP is unverified and creates misleading expectations about listing gains.') }),
+      el('p', { text: t('The sites we read then stopped showing it, so we have no live GMP to show. Older IPOs keep the GMP that was saved before.') }),
+      el('p', { text: t('Our chances now rest on how many people bid, the issue itself and the market mood. They can still be wrong.') }),
+      el('div', { class: 'btn-row' }, extLink(SEBI_GMP_URL, t('Read SEBI’s notice'), 'btn'))]);
   }
   function doRefresh() {
     if (has('refresh')) { manual = true; STATUS = Object.assign({}, STATUS || {}, { refreshing: true, error: null }); renderTop(); call('refresh'); return; }
@@ -2142,6 +2171,15 @@
 
   // Hindi translations, keyed by the English text passed to t().
   const HI = {
+    "GMP (grey-market premium) is no longer available here. SEBI, the market regulator, says GMP is unverified and can mislead investors, and the sites we read have stopped showing it. Our chances now rest on real demand and the issue itself.": "GMP (ग्रे-मार्केट प्रीमियम) अब यहाँ उपलब्ध नहीं है। बाज़ार नियामक SEBI का कहना है कि GMP की पुष्टि नहीं होती और यह निवेशकों को गुमराह कर सकता है, और जिन साइटों को हम पढ़ते हैं उन्होंने इसे दिखाना बंद कर दिया है। अब हमारे मौके असली डिमांड और इश्यू की जानकारी पर टिके हैं।",
+    "Notice": "सूचना",
+    "Hide this notice": "यह सूचना छिपाएँ",
+    "Why is GMP gone?": "GMP क्यों हट गया?",
+    "GMP is what unofficial dealers say they would pay over the issue price before an IPO lists. Nobody checks those numbers.": "GMP वह रकम है जो अनौपचारिक डीलर IPO लिस्ट होने से पहले इश्यू प्राइस से ऊपर देने की बात कहते हैं। इन आंकड़ों की जाँच कोई नहीं करता।",
+    "In November and December 2026 SEBI, the market regulator, told exchanges, brokers and other registered firms not to publish GMP. It said GMP is unverified and creates misleading expectations about listing gains.": "नवंबर और दिसंबर 2026 में बाज़ार नियामक SEBI ने एक्सचेंजों, ब्रोकरों और दूसरी रजिस्टर्ड कंपनियों से GMP न छापने को कहा। उसने कहा कि GMP की पुष्टि नहीं होती और यह लिस्टिंग के मुनाफ़े के बारे में गुमराह करने वाली उम्मीदें बनाता है।",
+    "The sites we read then stopped showing it, so we have no live GMP to show. Older IPOs keep the GMP that was saved before.": "इसके बाद जिन साइटों को हम पढ़ते हैं उन्होंने इसे दिखाना बंद कर दिया, इसलिए हमारे पास दिखाने के लिए ताज़ा GMP नहीं है। पुराने IPO में पहले से सहेजा GMP बना रहेगा।",
+    "Our chances now rest on how many people bid, the issue itself and the market mood. They can still be wrong.": "अब हमारे मौके इस पर टिके हैं कि कितने लोगों ने बोली लगाई, इश्यू कैसा है और बाज़ार का मूड कैसा है। ये फिर भी गलत हो सकते हैं।",
+    "Read SEBI’s notice": "SEBI का नोटिस पढ़ें",
     "The sites we read no longer show this premium: in late 2026 SEBI, the market regulator, asked the industry to stop publishing it. Our chance now rests on the demand figures and the issue itself.": "जिन साइटों को हम पढ़ते हैं वे अब यह प्रीमियम नहीं दिखातीं: 2026 के अंत में बाज़ार नियामक SEBI ने इसे छापना बंद करने को कहा। अब हमारा अनुमान डिमांड के आंकड़ों और इश्यू की जानकारी पर टिका है।",
     "We will have a first read once people start bidding and demand figures appear.": "बोली शुरू होने और डिमांड के आंकड़े आने पर हम पहली राय देंगे।",
     "Current": "मौजूदा",
